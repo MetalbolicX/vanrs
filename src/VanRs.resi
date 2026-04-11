@@ -85,3 +85,5 @@ let img: (~props: array<prop>=?) => child
 let svg: (~props: array<prop>=?, array<child>) => child
 let circle: (~props: array<prop>=?, array<child>) => child
 let path: (~props: array<prop>=?, array<child>) => child
+
+module Jsx = VanRsJsx

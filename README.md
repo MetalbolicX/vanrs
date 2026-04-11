@@ -82,6 +82,37 @@ To build and run your ReScript application, see the [Compile and Run](https://me
 
 </div>
 
+## JSX Support (ReScript v12)
+
+VanRs supports JSX as an alternative syntax while keeping the current function-based API unchanged.
+
+### `rescript.json`
+
+```json
+{
+  "jsx": {
+    "version": 4,
+    "module": "VanRsJsx"
+  }
+}
+```
+
+### Example
+
+```rescript
+let clicks = VanRs.state(0)
+
+let view =
+  <button
+    className="btn"
+    onClick={_event => VanRs.set(clicks, VanRs.get(clicks) + 1)}
+  >
+    {VanRs.stateInt(clicks)}
+  </button>
+```
+
+See `docs/jsx-mapping.md` for the syntax mapping between JSX and the existing VanRs API.
+
 ## ✍ Do you want to learn more?
 
 1.

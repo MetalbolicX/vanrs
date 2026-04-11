@@ -10,6 +10,10 @@
     "in-source": true
   },
   "suffix": ".res.mjs",
+  "jsx": {
+    "version": 4,
+    "module": "VanRsJsx"
+  },
   "dev-dependencies": ["rescript-test"],
   "dependencies": [],
   "compiler-flags": []

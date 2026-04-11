@@ -91,3 +91,5 @@ let img = VanRsTags.img
 let svg = VanRsTags.svg
 let circle = VanRsTags.circle
 let path = VanRsTags.path
+
+module Jsx = VanRsJsx
