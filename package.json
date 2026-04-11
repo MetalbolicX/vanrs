@@ -8,7 +8,9 @@
     "res:build": "rescript",
     "res:dev": "rescript watch",
     "res:clean": "rescript clean",
-    "res:test": "retest --with-dom ./test/res/*.res.mjs"
+    "res:test": "retest --with-dom ./test/res/*.res.mjs",
+    "serve": "http-server ./examples",
+    "example:bundle": "deno bundle -o ./examples/index.mjs ./examples/App.res.mjs"
   },
   "author": {
     "name": "José Martínez Santana"
@@ -34,6 +36,7 @@
     "node": ">=22.0.0"
   },
   "devDependencies": {
+    "http-server": "^14.1.1",
     "rescript-test": "^8.0.0"
   }
 }

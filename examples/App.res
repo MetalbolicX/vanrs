@@ -63,7 +63,7 @@ let todoItem = (todosState: VanRs.state<array<todo>>, item: todo): VanRs.child =
             ~props=[
               VanRs.attr("class", "destroy"),
               VanRs.on("click", _event => {
-                let next = VanRs.get(todosState)->Belt.Array.keep(todo => todo.id != item.id)
+                let next = VanRs.get(todosState)->Array.filter(todo => todo.id != item.id)
                 VanRs.set(todosState, next)
               }),
             ],
@@ -106,14 +106,14 @@ let app = (): VanRs.child => {
     let allTodos = VanRs.get(todos)
     switch VanRs.get(filter) {
     | All => allTodos
-    | Active => allTodos->Belt.Array.keep(todo => !todo.completed)
-    | Completed => allTodos->Belt.Array.keep(todo => todo.completed)
+    | Active => allTodos->Array.filter(todo => !todo.completed)
+    | Completed => allTodos->Array.filter(todo => todo.completed)
     }
   })
 
   let hasTodos = VanRs.derive(() => VanRs.get(todos)->Array.length > 0)
   let hasCompleted = VanRs.derive(() => VanRs.get(todos)->Array.some(todo => todo.completed))
-  let activeCount = VanRs.derive(() => VanRs.get(todos)->Belt.Array.keep(todo => !todo.completed)->Array.length)
+  let activeCount = VanRs.derive(() => VanRs.get(todos)->Array.filter(todo => !todo.completed)->Array.length)
 
   let addTodo = (): unit => {
     let title = VanRs.get(newTodo)->trim
@@ -221,7 +221,7 @@ let app = (): VanRs.child => {
                     ~props=[
                       VanRs.attr("class", "clear-completed"),
                       VanRs.on("click", _event =>
-                        VanRs.set(todos, VanRs.get(todos)->Belt.Array.keep(todo => !todo.completed))
+                        VanRs.set(todos, VanRs.get(todos)->Array.filter(todo => !todo.completed))
                       ),
                     ],
                     [VanRs.text("Clear completed")],

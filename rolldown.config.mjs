@@ -14,3 +14,4 @@ export default defineConfig({
   platform: "browser",
   plugins: [minify()],
   external: [/^@rescript\/runtime$/],
+});

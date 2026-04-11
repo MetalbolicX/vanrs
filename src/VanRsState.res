@@ -63,7 +63,7 @@ let addUniqueCoreRef = (itemsRef: ref<array<core>>, target: core): unit => {
 }
 
 let depsWithoutSetters = (input: deps): array<core> =>
-  input.getters->Belt.Array.keep(getter => !(input.setters->Array.some(setter => setter.id == getter.id)))
+  input.getters->Array.filter(getter => !(input.setters->Array.some(setter => setter.id == getter.id)))
 
 let withCapturedDeps = (f: unit => 'a): captured<'a> => {
   let deps = {getters: [], setters: []}
@@ -76,12 +76,12 @@ let withCapturedDeps = (f: unit => 'a): captured<'a> => {
 
 let removeBindingFromCore = (targetCore: core, bindingId: int): unit => {
   targetCore.bindings =
-    targetCore.bindings->Belt.Array.keep(binding => binding.bindingId != bindingId)
+    targetCore.bindings->Array.filter(binding => binding.bindingId != bindingId)
 }
 
 let removeListenerFromCore = (targetCore: core, listenerId: int): unit => {
   targetCore.listeners =
-    targetCore.listeners->Belt.Array.keep(listener => listener.listenerId != listenerId)
+    targetCore.listeners->Array.filter(listener => listener.listenerId != listenerId)
 }
 
 let addBindingToCore = (targetCore: core, targetBinding: binding): unit => {
@@ -97,7 +97,7 @@ let addListenerToCore = (targetCore: core, targetListener: listener): unit => {
 }
 
 let keepConnectedBindings = (items: array<binding>): array<binding> =>
-  items->Belt.Array.keep(item =>
+  items->Array.filter(item =>
     switch item.bindingDom {
     | Some(dom) => dom->VanRsDom.isConnected
     | None => true
@@ -105,7 +105,7 @@ let keepConnectedBindings = (items: array<binding>): array<binding> =>
   )
 
 let keepConnectedListeners = (items: array<listener>): array<listener> =>
-  items->Belt.Array.keep(item =>
+  items->Array.filter(item =>
     switch item.listenerDom {
     | Some(dom) => dom->VanRsDom.isConnected
     | None => true
@@ -163,7 +163,7 @@ let collectBindings = (cores: array<core>): array<binding> => {
 }
 
 let onlyChanged = (cores: array<core>): array<core> =>
-  cores->Belt.Array.keep(targetCore => targetCore.hasChanged())
+  cores->Array.filter(targetCore => targetCore.hasChanged())
 
 let rec flush = (): unit => {
   let changedAccumulated = ref([])
