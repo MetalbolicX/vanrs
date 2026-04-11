@@ -1,0 +1,39 @@
+{
+  "name": "vanrs",
+  "version": "0.1.0",
+  "description": "Frontend frame for rescript inspired by vanjs",
+  "type": "module",
+  "scripts": {
+    "start": "echo \"Hello world\"",
+    "res:build": "rescript",
+    "res:dev": "rescript watch",
+    "res:clean": "rescript clean",
+    "res:test": "retest --with-dom ./test/res/*.res.mjs"
+  },
+  "author": {
+    "name": "José Martínez Santana"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MetalbolicX/vanrs.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MetalbolicX/vanrs/issues"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "dist/vanrs.mjs",
+  "module": "dist/vanrs.mjs",
+  "license": "MIT",
+  "dependencies": {
+    "@rescript/runtime": "^12.2.0",
+    "rescript": "^12.2.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "rescript-test": "^8.0.0"
+  }
+}

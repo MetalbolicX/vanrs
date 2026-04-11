@@ -1,0 +1,16 @@
+{
+  "name": "vanrs",
+  "sources": [
+    { "dir": "test/res", "subdirs": true, "type": "dev" },
+    { "dir": "src", "subdirs": true },
+    { "dir": "examples", "subdirs": true, "type": "dev" }
+  ],
+  "package-specs": {
+    "module": "esmodule",
+    "in-source": true
+  },
+  "suffix": ".res.mjs",
+  "dev-dependencies": ["rescript-test"],
+  "dependencies": [],
+  "compiler-flags": []
+}
