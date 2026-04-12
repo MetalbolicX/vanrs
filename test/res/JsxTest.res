@@ -124,3 +124,18 @@ withContainer("jsx htmlFor maps to for attribute", container => {
   | None => failWith("Expected jsx label")
   }
 })
+
+withContainer("jsx dataSelected maps to data-selected attribute", container => {
+  let app = <button dataSelected="yes"> {VanRs.text("ok")} </button>
+
+  ignore(VanRs.add(container, [app]))
+
+  switch DomHelpers.querySelector(container, "button") {
+  | Some(btnEl) =>
+    switch DomHelpers.getAttribute(btnEl, "data-selected") {
+    | Some(value) => isTextEqualTo("yes", value)
+    | None => failWith("Expected data-selected attribute")
+    }
+  | None => failWith("Expected jsx button")
+  }
+})

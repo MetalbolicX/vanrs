@@ -109,6 +109,9 @@ const attrName = (name) => {
   if (name === "htmlFor") {
     return "for";
   }
+  if (name === "dataSelected") {
+    return "data-selected";
+  }
   return name;
 };
 

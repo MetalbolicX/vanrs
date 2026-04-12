@@ -113,6 +113,8 @@ let view =
 
 See `docs/jsx-mapping.md` for the syntax mapping between JSX and the existing VanRs API.
 
+See `examples/AppJsx.res` for a full JSX todo list example.
+
 ## ✍ Do you want to learn more?
 
 1.

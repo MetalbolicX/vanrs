@@ -9,7 +9,7 @@
     "res:dev": "rescript watch",
     "res:clean": "rescript clean",
     "res:test": "retest --with-dom ./test/res/*.res.mjs",
-    "serve": "http-server ./examples",
+    "serve": "http-server ./examples -p 8000",
     "example:bundle": "deno bundle -o ./examples/index.mjs ./examples/App.res.mjs"
   },
   "author": {
