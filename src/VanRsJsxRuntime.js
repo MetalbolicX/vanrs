@@ -15,9 +15,11 @@ const SVG_TAGS = new Set(["svg", "circle", "path"]);
 const isState = (value) =>
   value !== null &&
   typeof value === "object" &&
-  Object.prototype.hasOwnProperty.call(value, "core") &&
-  Object.prototype.hasOwnProperty.call(value, "rawVal") &&
-  Object.prototype.hasOwnProperty.call(value, "oldVal");
+  /* val is defined on the prototype for both state and derived state */
+  Object.getPrototypeOf(value) !== null &&
+  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(value), "val") !== undefined &&
+  typeof value.rawVal !== "undefined" &&
+  typeof value.oldVal !== "undefined";
 
 /**
  * Determine whether a value represents a child-like object used by the runtime.

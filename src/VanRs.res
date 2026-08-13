@@ -1,5 +1,6 @@
 type node = VanRsDom.node
 type element = VanRsDom.element
+type fragment = VanRsDom.fragment
 type event = VanRsDom.event
 type state<'a> = VanRsState.state<'a>
 type child = VanRsElement.child
@@ -16,6 +17,8 @@ let watch = VanRsState.watch
 let nodeById = VanRsDom.byId
 let body = VanRsDom.body
 let textNode = VanRsDom.text
+let nodeOfElement = VanRsDom.nodeOfElement
+let nodeOfFragment = VanRsDom.nodeOfFragment
 
 let nullChild: child = VanRsElement.Null
 let text = (value: string): child => VanRsElement.Text(value)
@@ -53,13 +56,16 @@ let derivedFloatAttr = (name: string, deriveValue: unit => float): prop =>
   VanRsElement.DerivedFloatAttr(name, deriveValue)
 let derivedOn = (eventName: string, deriveHandler: unit => event => unit): prop =>
   VanRsElement.DerivedOn(eventName, deriveHandler)
+let is = (customElementTag: string): prop => VanRsElement.Is(customElementTag)
 
 let element = VanRsElement.element
 let add = VanRsElement.add
+let addToNode = VanRsElement.addToNode
 let hydrate = VanRsElement.hydrate
 
 let make = VanRsTags.make
 let makeNs = VanRsTags.makeNs
+let tagsNs = VanRsTags.tagsNs
 
 let div = VanRsTags.div
 let span = VanRsTags.span

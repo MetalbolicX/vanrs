@@ -32,6 +32,7 @@ type prop =
   | DerivedIntAttr(string, unit => int)
   | DerivedFloatAttr(string, unit => float)
   | DerivedOn(string, unit => eventHandler)
+  | Is(string)
 
 let stringOfInt = (value: int): string => Int.toString(value)
 let stringOfFloat = (value: float): string => Float.toString(value)
@@ -69,30 +70,54 @@ let rec childToNode = (value: child): option<VanRsDom.node> =>
     Some(fragment)
   | StateText(stateValue) =>
     let domNode = VanRsDom.text(VanRsState.get(stateValue))
-    VanRsState.watch(~dom=domNode, () => {
+    let watcher = VanRsState.watch(() => {
       domNode->VanRsDom.setNodeValue(VanRsState.get(stateValue))
     })
+    domNode->VanRsDom.setWatcher(watcher)
     Some(domNode)
   | StateInt(stateValue) =>
     let domNode = VanRsDom.text(stringOfInt(VanRsState.get(stateValue)))
-    VanRsState.watch(~dom=domNode, () => {
+    let watcher = VanRsState.watch(() => {
       domNode->VanRsDom.setNodeValue(stringOfInt(VanRsState.get(stateValue)))
     })
+    domNode->VanRsDom.setWatcher(watcher)
     Some(domNode)
   | StateFloat(stateValue) =>
     let domNode = VanRsDom.text(stringOfFloat(VanRsState.get(stateValue)))
-    VanRsState.watch(~dom=domNode, () => {
+    let watcher = VanRsState.watch(() => {
       domNode->VanRsDom.setNodeValue(stringOfFloat(VanRsState.get(stateValue)))
     })
+    domNode->VanRsDom.setWatcher(watcher)
     Some(domNode)
   | StateBool(stateValue) =>
     let domNode = VanRsDom.text(stringOfBool(VanRsState.get(stateValue)))
-    VanRsState.watch(~dom=domNode, () => {
+    let watcher = VanRsState.watch(() => {
       domNode->VanRsDom.setNodeValue(stringOfBool(VanRsState.get(stateValue)))
     })
+    domNode->VanRsDom.setWatcher(watcher)
     Some(domNode)
   | Derived(render) =>
-    Some(VanRsState.bindNode(_previous => childToNode(render())))
+    /* Track the previous node to handle element type changes.
+       When dependencies change and render() produces a different node type,
+       we call replaceWith to update the DOM. */
+    let previousNode: ref<option<VanRsDom.node>> = ref(None)
+    Some(VanRsState.bindNode(_previous => {
+      let newNodeOpt = childToNode(render())
+      switch (previousNode.contents, newNodeOpt) {
+      | (Some(oldNode), Some(newNode)) =>
+        /* Different node type produced - replace the old one */
+        oldNode->VanRsDom.replaceWith(newNode)
+        previousNode.contents = Some(newNode)
+      | (None, Some(newNode)) =>
+        /* First render - store the node */
+        previousNode.contents = Some(newNode)
+      | (Some(_), None) =>
+        /* Node removed - clear the tracker */
+        previousNode.contents = None
+      | (None, None) => ()
+      }
+      newNodeOpt
+    }))
   | Stateful(render) =>
     Some(VanRsState.bindNode(render))
   }
@@ -114,18 +139,22 @@ let applyProp = (dom: VanRsDom.element, property: prop): unit => {
   | FloatAttr(name, value) => setStringAttribute(dom, name, stringOfFloat(value))
   | On(eventName, handler) => dom->VanRsDom.addEventListener(eventName, handler)
   | StateAttr(name, stateValue) =>
-    VanRsState.watch(~dom=domNode, () => setStringAttribute(dom, name, VanRsState.get(stateValue)))
+    let watcher = VanRsState.watch(() => setStringAttribute(dom, name, VanRsState.get(stateValue)))
+    domNode->VanRsDom.setWatcher(watcher)
   | StateBoolAttr(name, stateValue) =>
-    VanRsState.watch(~dom=domNode, () => setBoolAttribute(dom, name, VanRsState.get(stateValue)))
+    let watcher = VanRsState.watch(() => setBoolAttribute(dom, name, VanRsState.get(stateValue)))
+    domNode->VanRsDom.setWatcher(watcher)
   | StateIntAttr(name, stateValue) =>
-    VanRsState.watch(~dom=domNode, () => setStringAttribute(dom, name, stringOfInt(VanRsState.get(stateValue))))
+    let watcher = VanRsState.watch(() => setStringAttribute(dom, name, stringOfInt(VanRsState.get(stateValue))))
+    domNode->VanRsDom.setWatcher(watcher)
   | StateFloatAttr(name, stateValue) =>
-    VanRsState.watch(~dom=domNode, () =>
+    let watcher = VanRsState.watch(() =>
       setStringAttribute(dom, name, stringOfFloat(VanRsState.get(stateValue)))
     )
+    domNode->VanRsDom.setWatcher(watcher)
   | StateOn(eventName, stateValue) =>
     let previousHandler: ref<option<eventHandler>> = ref(None)
-    VanRsState.watch(~dom=domNode, () => {
+    let watcher = VanRsState.watch(() => {
       let nextHandler = VanRsState.get(stateValue)
       switch previousHandler.contents {
       | Some(handler) => dom->VanRsDom.removeEventListener(eventName, handler)
@@ -134,17 +163,22 @@ let applyProp = (dom: VanRsDom.element, property: prop): unit => {
       dom->VanRsDom.addEventListener(eventName, nextHandler)
       previousHandler.contents = Some(nextHandler)
     })
+    domNode->VanRsDom.setWatcher(watcher)
   | DerivedAttr(name, deriveValue) =>
-    VanRsState.watch(~dom=domNode, () => setStringAttribute(dom, name, deriveValue()))
+    let watcher = VanRsState.watch(() => setStringAttribute(dom, name, deriveValue()))
+    domNode->VanRsDom.setWatcher(watcher)
   | DerivedBoolAttr(name, deriveValue) =>
-    VanRsState.watch(~dom=domNode, () => setBoolAttribute(dom, name, deriveValue()))
+    let watcher = VanRsState.watch(() => setBoolAttribute(dom, name, deriveValue()))
+    domNode->VanRsDom.setWatcher(watcher)
   | DerivedIntAttr(name, deriveValue) =>
-    VanRsState.watch(~dom=domNode, () => setStringAttribute(dom, name, stringOfInt(deriveValue())))
+    let watcher = VanRsState.watch(() => setStringAttribute(dom, name, stringOfInt(deriveValue())))
+    domNode->VanRsDom.setWatcher(watcher)
   | DerivedFloatAttr(name, deriveValue) =>
-    VanRsState.watch(~dom=domNode, () => setStringAttribute(dom, name, stringOfFloat(deriveValue())))
+    let watcher = VanRsState.watch(() => setStringAttribute(dom, name, stringOfFloat(deriveValue())))
+    domNode->VanRsDom.setWatcher(watcher)
   | DerivedOn(eventName, deriveValue) =>
     let previousHandler: ref<option<eventHandler>> = ref(None)
-    VanRsState.watch(~dom=domNode, () => {
+    let watcher = VanRsState.watch(() => {
       let nextHandler = deriveValue()
       switch previousHandler.contents {
       | Some(handler) => dom->VanRsDom.removeEventListener(eventName, handler)
@@ -153,6 +187,8 @@ let applyProp = (dom: VanRsDom.element, property: prop): unit => {
       dom->VanRsDom.addEventListener(eventName, nextHandler)
       previousHandler.contents = Some(nextHandler)
     })
+    domNode->VanRsDom.setWatcher(watcher)
+  | Is(customElementTag) => setStringAttribute(dom, "is", customElementTag)
   }
 }
 
@@ -171,15 +207,29 @@ let element = (~namespaceUri: option<string>=?, tagName: string, ~props: array<p
 }
 
 let add = (parent: VanRsDom.element, children: array<child>): VanRsDom.element => {
-  let parentNode = VanRsDom.nodeOfElement(parent)
-  children->Array.forEach(child => addChild(parentNode, child))
+  children->Array.forEach(child => addChild(VanRsDom.nodeOfElement(parent), child))
+  parent
+}
+
+/* addToNode: parent type is VanRsDom.node so DocumentFragment and other
+   non-element nodes can be used as mount points (vanjs v1 capability).
+   Returns VanRsDom.node since the parent may be a fragment. */
+let addToNode = (parent: VanRsDom.node, children: array<child>): VanRsDom.node => {
+  children->Array.forEach(child => addChild(parent, child))
   parent
 }
 
 let hydrate = (existing: VanRsDom.node, render: option<VanRsDom.node> => option<VanRsDom.node>): option<VanRsDom.node> => {
-  let next = VanRsState.bindNode(render)
-  if existing !== next {
-    existing->VanRsDom.replaceWith(next)
+  /* Resolve the render fn once. If the caller wants reactive updates tied to
+     state deps, they should wrap the render fn accordingly (Phase 4+5
+     bindNode pattern); vanjs's reactive binding pathway requires internal
+     access and is a documented known divergence. */
+  switch render(Some(existing)) {
+  | Some(next) =>
+    if existing !== next {
+      ignore(VanRsDom.replaceWith(existing, next))
+    }
+    Some(next)
+  | None => Some(existing)
   }
-  Some(next)
 }

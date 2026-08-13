@@ -83,8 +83,7 @@ withContainer("on registers click handler", container => {
   let clicked = ref(0)
 
   ignore(
-    VanRs.add(
-      container,
+    VanRs.add(container,
       [
         VanRs.element(
           "button",
@@ -105,8 +104,7 @@ withContainer("on registers click handler", container => {
 
 withContainer("fragment appends all children", container => {
   ignore(
-    VanRs.add(
-      container,
+    VanRs.add(container,
       [
         VanRs.div([VanRs.fragment([VanRs.span([VanRs.text("a")]), VanRs.span([VanRs.text("b")])])]),
       ],
@@ -194,8 +192,7 @@ withContainerAsync("derivedAttr reacts to dependent state", (container, done) =>
   let count = VanRs.state(0)
 
   ignore(
-    VanRs.add(
-      container,
+    VanRs.add(container,
       [
         VanRs.div(
           ~props=[
@@ -231,8 +228,7 @@ withContainerAsync("derivedAttr reacts to dependent state", (container, done) =>
 withContainerAsync("derived child re-renders when dependencies change", (container, done) => {
   let count = VanRs.state(1)
   ignore(
-    VanRs.add(
-      container,
+    VanRs.add(container,
       [VanRs.div([VanRs.derived(() => VanRs.text(Int.toString(VanRs.get(count) * 2)))])],
     ),
   )
@@ -306,8 +302,7 @@ withContainerAsync("stateOn swaps event handlers when state changes", (container
   let handlerState = VanRs.state((_event: VanRs.event) => clicksA.contents = clicksA.contents + 1)
 
   ignore(
-    VanRs.add(
-      container,
+    VanRs.add(container,
       [VanRs.button(~props=[VanRs.stateOn("click", handlerState)], [VanRs.text("tap")])],
     ),
   )
@@ -336,8 +331,7 @@ withContainerAsync("derivedOn swaps event handlers when dependencies change", (c
   let clicksB = ref(0)
 
   ignore(
-    VanRs.add(
-      container,
+    VanRs.add(container,
       [
         VanRs.button(
           ~props=[
@@ -377,8 +371,7 @@ withContainerAsync("stateful child can remove itself", (container, done) => {
   let visible = VanRs.state(true)
 
   ignore(
-    VanRs.add(
-      container,
+    VanRs.add(container,
       [
         VanRs.stateful(_previous => {
           if VanRs.get(visible) {

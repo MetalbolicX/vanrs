@@ -36,6 +36,50 @@ let img = (~props: array<prop>=[]): child => make(~props, "img", [])
 
 let svgNs = "http://www.w3.org/2000/svg"
 
+/**
+ * Record type returned by tagsNs — groups namespaced tag constructors.
+ */
+type tagsNs = {
+  svg: (array<prop>, array<child>) => child,
+  circle: (array<prop>, array<child>) => child,
+  path: (array<prop>, array<child>) => child,
+  rect: (array<prop>, array<child>) => child,
+  line: (array<prop>, array<child>) => child,
+  polyline: (array<prop>, array<child>) => child,
+  polygon: (array<prop>, array<child>) => child,
+  ellipse: (array<prop>, array<child>) => child,
+  text: (array<prop>, array<child>) => child,
+  g: (array<prop>, array<child>) => child,
+  defs: (array<prop>, array<child>) => child,
+  use: (array<prop>, array<child>) => child,
+  clipPath: (array<prop>, array<child>) => child,
+  mask: (array<prop>, array<child>) => child,
+}
+
+/**
+ * Returns a tag-functions record bound to the given namespaceURI.
+ * This allows creation of SVG, MathML, or other namespaced elements.
+ * Usage: VanRs.tagsNs("http://www.w3.org/2000/svg").circle([], [])
+ */
+let tagsNs = (namespaceUri: string): tagsNs => {
+  {
+    svg: (props, children) => makeNs(~namespaceUri, ~props, "svg", children),
+    circle: (props, children) => makeNs(~namespaceUri, ~props, "circle", children),
+    path: (props, children) => makeNs(~namespaceUri, ~props, "path", children),
+    rect: (props, children) => makeNs(~namespaceUri, ~props, "rect", children),
+    line: (props, children) => makeNs(~namespaceUri, ~props, "line", children),
+    polyline: (props, children) => makeNs(~namespaceUri, ~props, "polyline", children),
+    polygon: (props, children) => makeNs(~namespaceUri, ~props, "polygon", children),
+    ellipse: (props, children) => makeNs(~namespaceUri, ~props, "ellipse", children),
+    text: (props, children) => makeNs(~namespaceUri, ~props, "text", children),
+    g: (props, children) => makeNs(~namespaceUri, ~props, "g", children),
+    defs: (props, children) => makeNs(~namespaceUri, ~props, "defs", children),
+    use: (props, children) => makeNs(~namespaceUri, ~props, "use", children),
+    clipPath: (props, children) => makeNs(~namespaceUri, ~props, "clipPath", children),
+    mask: (props, children) => makeNs(~namespaceUri, ~props, "mask", children),
+  }
+}
+
 let svg = (~props: array<prop>=[], children: array<child>): child => makeNs(~namespaceUri=svgNs, ~props, "svg", children)
 let circle = (~props: array<prop>=[], children: array<child>): child =>
   makeNs(~namespaceUri=svgNs, ~props, "circle", children)

@@ -1,5 +1,6 @@
 type node = VanRsDom.node
 type element = VanRsDom.element
+type fragment = VanRsDom.fragment
 type event = VanRsDom.event
 type state<'a> = VanRsState.state<'a>
 type child = VanRsElement.child
@@ -16,6 +17,8 @@ let watch: (~dom: node=?, unit => unit) => unit
 let nodeById: string => option<element>
 let body: unit => element
 let textNode: string => node
+let nodeOfElement: element => node
+let nodeOfFragment: VanRsDom.fragment => node
 
 let nullChild: child
 let text: string => child
@@ -47,13 +50,16 @@ let derivedBoolAttr: (string, unit => bool) => prop
 let derivedIntAttr: (string, unit => int) => prop
 let derivedFloatAttr: (string, unit => float) => prop
 let derivedOn: (string, unit => event => unit) => prop
+let is: string => prop
 
 let element: (~namespaceUri: string=?, string, ~props: array<prop>=?, array<child>) => child
 let add: (element, array<child>) => element
+let addToNode: (node, array<child>) => node
 let hydrate: (node, option<node> => option<node>) => option<node>
 
 let make: (~props: array<prop>=?, string, array<child>) => child
 let makeNs: (~namespaceUri: string, ~props: array<prop>=?, string, array<child>) => child
+let tagsNs: string => VanRsTags.tagsNs
 
 let div: (~props: array<prop>=?, array<child>) => child
 let span: (~props: array<prop>=?, array<child>) => child

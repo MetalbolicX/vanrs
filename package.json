@@ -1,6 +1,6 @@
 {
   "name": "vanrs",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Frontend frame for rescript inspired by vanjs",
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "res:build": "rescript",
     "res:dev": "rescript watch",
     "res:clean": "rescript clean",
-    "res:test": "retest --with-dom ./test/res/*.res.mjs",
+    "res:test": "retest --with-dom ./test/res/*.res.mjs ./test/res/contract/*.res.mjs ./test/res/ffi/*.res.mjs ./test/res/api/*.res.mjs",
     "serve": "http-server ./examples -p 8000",
     "example:bundle": "deno bundle -o ./examples/index.mjs ./examples/App.res.mjs"
   },
@@ -29,14 +29,18 @@
   "module": "dist/vanrs.mjs",
   "license": "MIT",
   "dependencies": {
-    "@rescript/runtime": "^12.2.0",
-    "rescript": "^12.2.0"
+    "@rescript/runtime": "^12.3.0",
+    "rescript": "^12.3.0"
+  },
+  "peerDependencies": {
+    "vanjs-core": "^1.6.1"
   },
   "engines": {
     "node": ">=22.0.0"
   },
   "devDependencies": {
     "http-server": "^14.1.1",
-    "rescript-test": "^8.0.0"
+    "rescript-test": "^8.0.1",
+    "vanjs-core": "^1.6.1"
   }
 }

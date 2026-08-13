@@ -34,3 +34,21 @@ let img: (~props: array<prop>=?) => child
 let svg: (~props: array<prop>=?, array<child>) => child
 let circle: (~props: array<prop>=?, array<child>) => child
 let path: (~props: array<prop>=?, array<child>) => child
+
+type tagsNs = {
+  svg: (array<prop>, array<child>) => child,
+  circle: (array<prop>, array<child>) => child,
+  path: (array<prop>, array<child>) => child,
+  rect: (array<prop>, array<child>) => child,
+  line: (array<prop>, array<child>) => child,
+  polyline: (array<prop>, array<child>) => child,
+  polygon: (array<prop>, array<child>) => child,
+  ellipse: (array<prop>, array<child>) => child,
+  text: (array<prop>, array<child>) => child,
+  g: (array<prop>, array<child>) => child,
+  defs: (array<prop>, array<child>) => child,
+  use: (array<prop>, array<child>) => child,
+  clipPath: (array<prop>, array<child>) => child,
+  mask: (array<prop>, array<child>) => child,
+}
+let tagsNs: string => tagsNs

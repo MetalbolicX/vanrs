@@ -32,6 +32,11 @@ external elementOfNode: node => element = "%identity"
 @send external addEventListener: (element, string, event => unit) => unit = "addEventListener"
 @send external removeEventListener: (element, string, event => unit) => unit = "removeEventListener"
 
+/* Store a reactive state on a node to keep it alive for the node's lifetime.
+   Uses a JS property _vanRsWatcher to hold the state reference. */
+@set external setWatcher: (node, 'a) => unit = "_vanRsWatcher"
+@get external getWatcher: (node) => option<'a> = "_vanRsWatcher"
+
 @val external queueMicrotask: (unit => unit) => unit = "queueMicrotask"
 @val external setTimeout: (unit => unit, int) => int = "setTimeout"
 

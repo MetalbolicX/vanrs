@@ -8,12 +8,20 @@
 
 **Supported Versions:**
 
-![Something](https://img.shields.io/badge/something->=1.5.5-blue)
+![Something](https://img.shields.io/badge/something->=1.6.1-blue)
 
 ## Features
 
 1.
 2.
+
+## What's New in 0.2.0
+
+- **True FFI bindings to vanjs-core v1.6.1** — the ReScript engine has been replaced with direct FFI calls into real vanjs-core. All core primitives (`state`, `get`, `set`, `raw`, `old`, `derive`) are now thin wrappers over `@module("vanjs-core")` externals.
+- **`VanRs.tagsNs(uri)`** — creates a namespace resolver for SVG/MathML namespaced tag creation.
+- **`VanRs.is(customElementTag)`** — sets the `is` attribute for custom-element instantiation.
+- **`VanRs.addToNode(parent, children)`** — appends children to a `DocumentFragment` parent node.
+- **`VanRs.hydrate(existing, render)`** — hydrates existing DOM with a render function (one-shot; see `docs/divergences.md` for reactive binding notes).
 
 ## 🚀 Quick Installation
 
@@ -61,13 +69,9 @@ let root = switch getElementById("root") {
 | None => Exn.raiseError("Root element not found")
 }
 
-let hello: unit => Dom.element = () => {
-  Van.Tag.make("div")
-  ->Van.Tags.addChild(Text("Hello, World!"))
-  ->Van.Tags.build
-}
+let app = VanRs.div([VanRs.text("Hello, World!")])
 
-Van.add(root, [Dom(hello())])->ignore
+VanRs.addToNode(root, [app])->ignore
 ```
 
 ## 🛠 Build and Run

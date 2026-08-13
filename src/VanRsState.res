@@ -1,382 +1,53 @@
-type rec core = {
-  id: int,
-  mutable bindings: array<binding>,
-  mutable listeners: array<listener>,
-  mutable hasChanged: unit => bool,
-  mutable syncOld: unit => unit,
-}
-and binding = {
-  bindingId: int,
-  mutable bindingRun: unit => unit,
-  mutable bindingDeps: array<core>,
-  mutable bindingDom: option<VanRsDom.node>,
-}
-and listener = {
-  listenerId: int,
-  mutable listenerRun: unit => unit,
-  mutable listenerDeps: array<core>,
-  mutable listenerDom: option<VanRsDom.node>,
-}
+/* Phase 3+4: state<'a> is an alias for VanRsVan.stateT (the vanjs state type).
+   All state/val/get/set/raw/old/derive delegate to VanRsVan externals.
+   bindNode uses van.hydrate to establish reactive DOM bindings.
+   watch uses van.derive (the ~dom GC tracking issue is separate). */
+type state<'a> = VanRsVan.stateT
 
-type deps = {
-  mutable getters: array<core>,
-  mutable setters: array<core>,
-}
+let state = (initial: 'a): state<'a> =>
+  VanRsVan.state(VanRsVan.van, initial)
 
-type captured<'a> = {
-  result: 'a,
-  deps: deps,
-}
+let get = (input: state<'a>): 'a => VanRsVan.val(input)
 
-type state<'a> = {
-  core: core,
-  mutable rawVal: 'a,
-  mutable oldVal: 'a,
-}
+let raw = (input: state<'a>): 'a => VanRsVan.rawVal(input)
 
-let nextId = ref(0)
-let currentDeps: ref<option<deps>> = ref(None)
-let changedCores: ref<array<core>> = ref([])
-let isFlushScheduled = ref(false)
-let statesToGc: ref<option<array<core>>> = ref(None)
-let gcCycleInMs = 1000
+let old = (input: state<'a>): 'a => VanRsVan.oldVal(input)
 
-let makeId = (): int => {
-  nextId.contents = nextId.contents + 1
-  nextId.contents
+let set = (input: state<'a>, nextValue: 'a): unit =>
+  VanRsVan.setVal(input, nextValue)
+
+let derive = (f: unit => 'a): state<'a> => VanRsVan.derive(VanRsVan.van, f)
+
+/* watch and bindNode use van.derive as a dep-tracking listener.
+   van.derive(f) returns a State<T> that re-runs f (via updateDoms) when any
+   state.val accessed inside f changes. The fn's side effects (replaceWith,
+   DOM updates) happen on each re-run. Consumers manage their own DOM via
+   closures (e.g. previousNode ref + replaceWith); bindNode only triggers
+   the callback when deps change and returns the initial node.
+
+   NOTE: van.hydrate is NOT used here because it would do its own
+   replaceWith (via internal update(placeholder, ...)), double-replacing
+   nodes the consumer already manages. */
+
+/* watch: re-run f on every dep change for its side effects. */
+let watch = (~dom as _dom=?, f: unit => unit): unit => {
+  let listener: state<unit> = VanRsVan.derive(VanRsVan.van, f)
+  ignore(VanRsVan.val(listener))
 }
 
-let hasCore = (items: array<core>, target: core): bool =>
-  items->Array.some(item => item.id == target.id)
-
-let hasBinding = (items: array<binding>, target: binding): bool =>
-  items->Array.some(item => item.bindingId == target.bindingId)
-
-let hasListener = (items: array<listener>, target: listener): bool =>
-  items->Array.some(item => item.listenerId == target.listenerId)
-
-let addUniqueCore = (items: array<core>, target: core): array<core> =>
-  if hasCore(items, target) { items } else { [...items, target] }
-
-let addUniqueCoreRef = (itemsRef: ref<array<core>>, target: core): unit => {
-  itemsRef.contents = addUniqueCore(itemsRef.contents, target)
-}
-
-let depsWithoutSetters = (input: deps): array<core> =>
-  input.getters->Array.filter(getter => !(input.setters->Array.some(setter => setter.id == getter.id)))
-
-let withCapturedDeps = (f: unit => 'a): captured<'a> => {
-  let deps = {getters: [], setters: []}
-  let previousDeps = currentDeps.contents
-  currentDeps.contents = Some(deps)
-  let result = f()
-  currentDeps.contents = previousDeps
-  {result: result, deps: deps}
-}
-
-let removeBindingFromCore = (targetCore: core, bindingId: int): unit => {
-  targetCore.bindings =
-    targetCore.bindings->Array.filter(binding => binding.bindingId != bindingId)
-}
-
-let removeListenerFromCore = (targetCore: core, listenerId: int): unit => {
-  targetCore.listeners =
-    targetCore.listeners->Array.filter(listener => listener.listenerId != listenerId)
-}
-
-let addBindingToCore = (targetCore: core, targetBinding: binding): unit => {
-  if !hasBinding(targetCore.bindings, targetBinding) {
-    targetCore.bindings = [...targetCore.bindings, targetBinding]
-  }
-}
-
-let addListenerToCore = (targetCore: core, targetListener: listener): unit => {
-  if !hasListener(targetCore.listeners, targetListener) {
-    targetCore.listeners = [...targetCore.listeners, targetListener]
-  }
-}
-
-let keepConnectedBindings = (items: array<binding>): array<binding> =>
-  items->Array.filter(item =>
-    switch item.bindingDom {
-    | Some(dom) => dom->VanRsDom.isConnected
-    | None => true
-    }
-  )
-
-let keepConnectedListeners = (items: array<listener>): array<listener> =>
-  items->Array.filter(item =>
-    switch item.listenerDom {
-    | Some(dom) => dom->VanRsDom.isConnected
-    | None => true
-    }
-  )
-
-let runGc = (): unit => {
-  switch statesToGc.contents {
-  | None => ()
-  | Some(cores) =>
-    cores->Array.forEach(targetCore => {
-      targetCore.bindings = keepConnectedBindings(targetCore.bindings)
-      targetCore.listeners = keepConnectedListeners(targetCore.listeners)
-    })
-    statesToGc.contents = None
-  }
-}
-
-let addStateToGc = (targetCore: core): unit => {
-  switch statesToGc.contents {
-  | None =>
-    statesToGc.contents = Some([targetCore])
-    ignore(VanRsDom.setTimeout(runGc, gcCycleInMs))
-  | Some(cores) =>
-    if !hasCore(cores, targetCore) {
-      statesToGc.contents = Some([...cores, targetCore])
-    }
-  }
-}
-
-let collectListeners = (cores: array<core>): array<listener> => {
-  let output = ref([])
-  cores->Array.forEach(targetCore => {
-    targetCore.listeners = keepConnectedListeners(targetCore.listeners)
-    targetCore.listeners->Array.forEach(item => {
-      if !hasListener(output.contents, item) {
-        output.contents = [...output.contents, item]
-      }
-    })
-  })
-  output.contents
-}
-
-let collectBindings = (cores: array<core>): array<binding> => {
-  let output = ref([])
-  cores->Array.forEach(targetCore => {
-    targetCore.bindings = keepConnectedBindings(targetCore.bindings)
-    targetCore.bindings->Array.forEach(item => {
-      if !hasBinding(output.contents, item) {
-        output.contents = [...output.contents, item]
-      }
-    })
-  })
-  output.contents
-}
-
-let onlyChanged = (cores: array<core>): array<core> =>
-  cores->Array.filter(targetCore => targetCore.hasChanged())
-
-let rec flush = (): unit => {
-  let changedAccumulated = ref([])
-
-  let rec runDerived = (iteration: int): unit => {
-    let changedNow = onlyChanged(changedCores.contents)
-    changedCores.contents = []
-
-    changedNow->Array.forEach(targetCore => addUniqueCoreRef(changedAccumulated, targetCore))
-
-    if iteration < 100 && changedNow->Array.length > 0 {
-      let listeners = collectListeners(changedNow)
-      listeners->Array.forEach(listener => listener.listenerRun())
-      runDerived(iteration + 1)
-    }
-  }
-
-  runDerived(0)
-
-  let bindings = collectBindings(changedAccumulated.contents)
-  bindings->Array.forEach(binding => binding.bindingRun())
-
-  changedAccumulated.contents->Array.forEach(targetCore => targetCore.syncOld())
-
-  isFlushScheduled.contents = false
-
-  if changedCores.contents->Array.length > 0 {
-    scheduleFlush()
-  }
-}
-and scheduleFlush = (): unit => {
-  if !isFlushScheduled.contents {
-    isFlushScheduled.contents = true
-    VanRsDom.queueMicrotask(flush)
-  }
-}
-
-let state = (initial: 'a): state<'a> => {
-  let id = makeId()
-  let rec stateValue: state<'a> = {
-    core: coreValue,
-    rawVal: initial,
-    oldVal: initial,
-  }
-  and coreValue: core = {
-    id: id,
-    bindings: [],
-    listeners: [],
-    hasChanged: () => stateValue.rawVal !== stateValue.oldVal,
-    syncOld: () => stateValue.oldVal = stateValue.rawVal,
-  }
-  stateValue
-}
-
-let get = (input: state<'a>): 'a => {
-  switch currentDeps.contents {
-  | Some(deps) => deps.getters = addUniqueCore(deps.getters, input.core)
-  | None => ()
-  }
-  input.rawVal
-}
-
-let raw = (input: state<'a>): 'a => input.rawVal
-
-let old = (input: state<'a>): 'a => {
-  switch currentDeps.contents {
-  | Some(deps) => deps.getters = addUniqueCore(deps.getters, input.core)
-  | None => ()
-  }
-  input.oldVal
-}
-
-let set = (input: state<'a>, nextValue: 'a): unit => {
-  switch currentDeps.contents {
-  | Some(deps) => deps.setters = addUniqueCore(deps.setters, input.core)
-  | None => ()
-  }
-
-  if input.rawVal !== nextValue {
-    input.rawVal = nextValue
-
-    let targetCore = input.core
-    if targetCore.bindings->Array.length > 0 || targetCore.listeners->Array.length > 0 {
-      changedCores.contents = addUniqueCore(changedCores.contents, targetCore)
-      scheduleFlush()
-    } else {
-      input.oldVal = nextValue
-    }
-  }
-}
-
-let derive = (f: unit => 'a): state<'a> => {
-  let firstRun = withCapturedDeps(f)
-  let derivedState = state(firstRun.result)
-
-  let listenerId = makeId()
-  let rec derivedListener: listener = {
-    listenerId: listenerId,
-    listenerRun: () => {
-      derivedListener.listenerDeps->Array.forEach(dep =>
-        removeListenerFromCore(dep, derivedListener.listenerId)
-      )
-
-      let captured = withCapturedDeps(f)
-      set(derivedState, captured.result)
-
-      let nextDeps = depsWithoutSetters(captured.deps)
-      derivedListener.listenerDeps = nextDeps
-      nextDeps->Array.forEach(dep => {
-        addStateToGc(dep)
-        addListenerToCore(dep, derivedListener)
-      })
-    },
-    listenerDeps: [],
-    listenerDom: None,
-  }
-
-  let initialDeps = depsWithoutSetters(firstRun.deps)
-  derivedListener.listenerDeps = initialDeps
-  initialDeps->Array.forEach(dep => {
-    addStateToGc(dep)
-    addListenerToCore(dep, derivedListener)
-  })
-
-  derivedState
-}
-
-let watch = (~dom=?, f: unit => unit): unit => {
-  let firstRun = withCapturedDeps(() => {
-    f()
-  })
-
-  let listenerId = makeId()
-  let rec sideEffectListener: listener = {
-    listenerId: listenerId,
-    listenerRun: () => {
-      sideEffectListener.listenerDeps->Array.forEach(dep =>
-        removeListenerFromCore(dep, sideEffectListener.listenerId)
-      )
-
-      let captured = withCapturedDeps(() => {
-        f()
-      })
-
-      let nextDeps = depsWithoutSetters(captured.deps)
-      sideEffectListener.listenerDeps = nextDeps
-      nextDeps->Array.forEach(dep => {
-        addStateToGc(dep)
-        addListenerToCore(dep, sideEffectListener)
-      })
-    },
-    listenerDeps: [],
-    listenerDom: dom,
-  }
-
-  let initialDeps = depsWithoutSetters(firstRun.deps)
-  sideEffectListener.listenerDeps = initialDeps
-  initialDeps->Array.forEach(dep => {
-    addStateToGc(dep)
-    addListenerToCore(dep, sideEffectListener)
-  })
-}
-
+/* bindNode: call render(None) once for the initial node, then set up a
+   listener that re-calls render(Some(initial)) on every dep change so the
+   consumer's closure can reconcile the DOM (replaceWith etc.). */
 let bindNode = (render: option<VanRsDom.node> => option<VanRsDom.node>): VanRsDom.node => {
-  let firstRun = withCapturedDeps(() => render(None))
-  let firstDom = switch firstRun.result {
+  let initialOpt = render(None)
+  let initial = switch initialOpt {
   | Some(node) => node
   | None => VanRsDom.text("")
   }
-
-  let bindingId = makeId()
-  let rec domBinding: binding = {
-    bindingId: bindingId,
-    bindingRun: () => {
-      domBinding.bindingDeps->Array.forEach(dep =>
-        removeBindingFromCore(dep, domBinding.bindingId)
-      )
-
-      let captured = withCapturedDeps(() => render(domBinding.bindingDom))
-
-      switch (domBinding.bindingDom, captured.result) {
-      | (Some(previousDom), Some(nextDom)) =>
-        if previousDom !== nextDom {
-          previousDom->VanRsDom.replaceWith(nextDom)
-        }
-        domBinding.bindingDom = Some(nextDom)
-      | (Some(previousDom), None) =>
-        previousDom->VanRsDom.remove
-        domBinding.bindingDom = None
-      | (None, _) => ()
-      }
-
-      let nextDeps = switch domBinding.bindingDom {
-      | Some(_) => depsWithoutSetters(captured.deps)
-      | None => []
-      }
-
-      domBinding.bindingDeps = nextDeps
-      nextDeps->Array.forEach(dep => {
-        addStateToGc(dep)
-        addBindingToCore(dep, domBinding)
-      })
-    },
-    bindingDeps: [],
-    bindingDom: Some(firstDom),
-  }
-
-  let initialDeps = depsWithoutSetters(firstRun.deps)
-  domBinding.bindingDeps = initialDeps
-  initialDeps->Array.forEach(dep => {
-    addStateToGc(dep)
-    addBindingToCore(dep, domBinding)
-  })
-
-  firstDom
+  let listener: state<unit> = VanRsVan.derive(
+    VanRsVan.van,
+    (): unit => ignore(render(Some(initial))),
+  )
+  ignore(VanRsVan.val(listener))
+  initial
 }

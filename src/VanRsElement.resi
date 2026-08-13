@@ -32,7 +32,9 @@ type prop =
   | DerivedIntAttr(string, unit => int)
   | DerivedFloatAttr(string, unit => float)
   | DerivedOn(string, unit => eventHandler)
+  | Is(string)
 
 let element: (~namespaceUri: string=?, string, ~props: array<prop>=?, array<child>) => child
 let add: (VanRsDom.element, array<child>) => VanRsDom.element
+let addToNode: (VanRsDom.node, array<child>) => VanRsDom.node
 let hydrate: (VanRsDom.node, option<VanRsDom.node> => option<VanRsDom.node>) => option<VanRsDom.node>
