@@ -1,96 +1,51 @@
 # vanrs
 
-<div align="center">
-  <img src="./images/logo.png" alt="vanrs Logo" width="200" height="200" />
-</div>
+ReScript bindings for [VanJS](https://vanjs.org/) — zero-overhead reactive UI via direct FFI into vanjs-core v1.6.1.
 
-> `vanrs` small slogan.
+## Overview
 
-**Supported Versions:**
+vanrs provides typed ReScript APIs for building reactive DOM UIs. State management (`VanRs.state`, `VanRs.derive`), element construction (tag functions and `VanRs.element`), event handling, hydration, and JSX support are all thin wrappers over vanjs-core primitives.
 
-![Something](https://img.shields.io/badge/something->=1.6.1-blue)
+**Requires:** ReScript ^12.3.0, vanjs-core ^1.6.1 (peer dependency)
 
 ## Features
 
-1.
-2.
+- Direct FFI bindings to vanjs-core — no custom reactivity engine
+- Full state API: `state`, `get`, `set`, `raw`, `old`, `derive`, `watch`
+- Tag DSL: HTML elements, SVG elements, namespaced tag creation
+- JSX support via `VanRsJsx` module (ReScript JSX v4)
+- Hydration support for SSR scenarios
+- Type-safe event handlers and reactive attributes
 
-## What's New in 0.2.0
-
-- **True FFI bindings to vanjs-core v1.6.1** — the ReScript engine has been replaced with direct FFI calls into real vanjs-core. All core primitives (`state`, `get`, `set`, `raw`, `old`, `derive`) are now thin wrappers over `@module("vanjs-core")` externals.
-- **`VanRs.tagsNs(uri)`** — creates a namespace resolver for SVG/MathML namespaced tag creation.
-- **`VanRs.is(customElementTag)`** — sets the `is` attribute for custom-element instantiation.
-- **`VanRs.addToNode(parent, children)`** — appends children to a `DocumentFragment` parent node.
-- **`VanRs.hydrate(existing, render)`** — hydrates existing DOM with a render function (one-shot; see `docs/divergences.md` for reactive binding notes).
-
-## 🚀 Quick Installation
+## Installation
 
 ### 1. Create a ReScript Application
-
-First, create a new ReScript application using one of the following commands:
 
 ```sh
 npm create rescript-app@latest
 ```
 
-> 📝**Note:** For more information on setting up a ReScript project, refer to the [official ReScript documentation](https://rescript-lang.org/docs/manual/latest/installation).
+See the [official ReScript documentation](https://rescript-lang.org/docs/manual/latest/installation) for project setup.
 
 ### 2. Install Dependencies
-
-Add the required dependencies to your project:
 
 ```sh
 npm i vanjs-core vanrs
 ```
 
-### 3. Update Configuration `rescript.json` file
+**vanjs-core is a peer dependency** — you must install it explicitly. vanrs binds to vanjs-core v1.6.1 and expects it to be available at runtime.
 
-In your `rescript.json` file, add the following dependency:
+### 3. Configure `rescript.json`
+
+Add vanrs to your `dependencies` in `rescript.json`:
 
 ```json
 {
-  "bs-dependencies": ["vanrs"]
+  "dependencies": ["vanrs"]
 }
 ```
 
-## 🙌 Hello World Example
-
-Here's a simple example of how to use `vanrs` to create a reactive UI component:
-
-1. Create a file named `Main.res` in your `src` folder.
-2. Add the following code to `Main.res`:
-
-```rescript
-@val @scope("document") @return(nullable)
-external getElementById: string => option<Dom.element> = "getElementById"
-
-let root = switch getElementById("root") {
-| Some(el) => el
-| None => Exn.raiseError("Root element not found")
-}
-
-let app = VanRs.div([VanRs.text("Hello, World!")])
-
-VanRs.addToNode(root, [app])->ignore
-```
-
-## 🛠 Build and Run
-
-To build and run your ReScript application, see the [Compile and Run](https://metalbolicx.github.io/vanrs/#/compile-run) section.
-
-## 📚 Documentation
-
-<div align="center">
-
-  [![view - Documentation](https://img.shields.io/badge/view-Documentation-blue?style=for-the-badge)](https://metalbolicx.github.io/vanrs/#/api-reference)
-
-</div>
-
-## JSX Support (ReScript v12)
-
-VanRs supports JSX as an alternative syntax while keeping the current function-based API unchanged.
-
-### `rescript.json`
+For JSX support, the project already includes the correct configuration:
 
 ```json
 {
@@ -101,52 +56,88 @@ VanRs supports JSX as an alternative syntax while keeping the current function-b
 }
 ```
 
-### Example
+## Quick Start
+
+### Basic Reactive UI
+
+```rescript
+// Mount a reactive counter into the DOM
+let count = VanRs.state(0)
+
+let app = VanRs.div([
+  VanRs.text("Clicks: "),
+  VanRs.stateInt(count),
+  VanRs.button(
+    ~props=[VanRs.on("click", _ => VanRs.set(count, VanRs.get(count) + 1))],
+    [VanRs.text("Click me")]
+  )
+])
+
+// Add to document body
+VanRs.add(VanRs.body(), [app])
+```
+
+### Using `VanRs.nodeById`
+
+```rescript
+// Get an existing DOM element by id
+switch VanRs.nodeById("root") {
+| Some(root) => VanRs.add(root, [app])->ignore
+| None => ()
+}
+```
+
+### Derive Reactive Values
+
+```rescript
+let name = VanRs.state("World")
+let greeting = VanRs.derive(() => "Hello, " ++ VanRs.get(name) ++ "!")
+
+// greeting updates automatically when name changes
+VanRs.set(name, "ReScript")
+```
+
+## Project API and Testing Overview
+
+See [docs/api-reference.md](docs/api-reference.md) for the complete public API surface.
+
+Test suite (132 tests, 127 passing):
+```sh
+pnpm res:test
+```
+
+Build:
+```sh
+pnpm res:build
+```
+
+## JSX Support
+
+VanRs supports JSX syntax with type-safe prop mapping via the `VanRsJsx` module:
 
 ```rescript
 let clicks = VanRs.state(0)
 
-let view =
-  <button
-    className="btn"
-    onClick={_event => VanRs.set(clicks, VanRs.get(clicks) + 1)}
-  >
-    {VanRs.stateInt(clicks)}
-  </button>
+let view = <button
+  className="btn"
+  onClick={_ => VanRs.set(clicks, VanRs.get(clicks) + 1)}
+>
+  {clicks->VanRs.stateInt}
+</button>
 ```
 
-See `docs/jsx-mapping.md` for the syntax mapping between JSX and the existing VanRs API.
+See [docs/jsx-mapping.md](docs/jsx-mapping.md) for the full JSX-to-API mapping, and [docs/api-reference.md](docs/api-reference.md) for complete API details.
 
-See `examples/AppJsx.res` for a full JSX todo list example.
+## Documentation
 
-## ✍ Do you want to learn more?
+- [API Reference](docs/api-reference.md) — Complete public API documentation
+- [JSX Mapping](docs/jsx-mapping.md) — JSX syntax to VanRs API mapping
+- [Known Divergences](docs/divergences.md) — 5 known test failures from vanjs-core binding integration
 
-1.
-2.
+## Architecture Notes
 
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## Technologies used
-
-<table>
-  <tr>
-    <td align="center">
-      <a href="https://vanjs.org/" target="_blank">
-        <img src="./images/vanjs-logo.png" alt="VanJS" width="42" height="42" /><br/>
-        <b>VanJS</b><br/>
-      </a>
-    </td>
-    <td align="center">
-      <a href="https://rescript-lang.org/" target="_blank">
-        <img src="./images/rescript-logo.png" alt="ReScript" width="42" height="42" /><br/>
-        <b>ReScript</b><br/>
-      </a>
-    </td>
-  </tr>
-</table>
+The public entry point is `VanRs`. Low-level vanjs-core FFI bindings are available via `VanRsVan` for advanced use cases requiring direct access to vanjs primitives.
 
 ## License
 
-Released under [MIT](/LICENSE) by [@MetalbolicX](https://github.com/MetalbolicX).
+MIT — [@MetalbolicX](https://github.com/MetalbolicX)

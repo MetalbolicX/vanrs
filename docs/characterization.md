@@ -1,7 +1,8 @@
-# Phase 1 Characterization Contract
+# Phase 1 Characterization Contract (Historical Record)
 
 **Date:** Wed Aug 12 2026
 **Phase:** 1 — Characterization Test Contract
+**Note:** This documents the Phase 1 characterization contract. Current test status is in `docs/divergences.md`.
 
 ## Summary
 

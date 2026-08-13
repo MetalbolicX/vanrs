@@ -1,6 +1,7 @@
-# Phase 0 Baseline
+# Phase 0 Baseline (Historical Record)
 
 **Date:** Wed Aug 12 2026
+**Note:** This documents the baseline state before the vanjs-core FFI migration. Current status is documented in `docs/divergences.md`.
 **node:** v24.19.0
 **pnpm:** 11.21.0
 

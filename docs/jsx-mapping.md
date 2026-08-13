@@ -1,6 +1,6 @@
-# JSX mapping in VanRs
+# JSX Mapping in VanRs
 
-VanRs now supports JSX as an alternative authoring style while keeping the existing API intact.
+VanRs supports JSX as an alternative authoring style via the `VanRsJsx` module. See [API Reference](api-reference.md#jsx) for full details.
 
 ## Setup
 
@@ -15,30 +15,42 @@ VanRs now supports JSX as an alternative authoring style while keeping the exist
 }
 ```
 
-## Mapping reference
+This project already includes this configuration.
+
+## Mapping Reference
 
 | JSX | VanRs API equivalent |
 | --- | --- |
 | `<div className="card">{VanRs.text("hello")}</div>` | `VanRs.div(~props=[VanRs.attr("class", "card")], [VanRs.text("hello")])` |
 | `<button onClick={handler}>...</button>` | `VanRs.button(~props=[VanRs.on("click", handler)], [...])` |
 | `<label htmlFor="email" />` | `VanRs.label(~props=[VanRs.attr("for", "email")], [])` |
-| `<input disabled=disabledState />` | `VanRs.input(~props=[VanRs.stateBoolAttr("disabled", disabledState)])` |
+| `<input disabled={disabledState} />` | `VanRs.input(~props=[VanRs.stateBoolAttr("disabled", disabledState)])` |
 | `<div className={VanRs.derive(() => "x")} />` | `VanRs.div(~props=[VanRs.derivedAttr("class", () => "x")], [])` |
 | `<li dataSelected={() => ...} />` | `VanRs.li(~props=[VanRs.derivedAttr("data-selected", () => ...)], [])` |
-| `<>a b</>` | `VanRs.fragment([a, b])` |
+| `<>a b</>` (fragment) | `VanRsJsx.array([a, b])` or `VanRs.fragment([a, b])` |
 | `<myWidget />` | `VanRs.make("my-widget", [])` |
 
-## Notes
+## Prop Mapping Notes
 
-- `className` maps to the `class` attribute.
-- `htmlFor` maps to the `for` attribute.
-- `dataSelected` maps to the `data-selected` attribute.
-- Event props like `onClick`, `onInput`, `onSubmit`, `onChange`, and `onKeyDown` map to VanRs event listeners.
-- Derived attrs are supported by passing a function as the prop value (e.g., `hidden={() => !VanRs.get(visible)}`).
-- Lowercase custom tags in camelCase are converted to dash-case (`myWidget` -> `my-widget`).
-- JSX string children are not implicitly converted to VanRs children; use `VanRs.text("...")`.
-- Use `VanRsJsx.array(items)` for converting arrays of children to fragments.
+- `className` maps to the `class` attribute
+- `htmlFor` maps to the `for` attribute
+- `dataSelected` maps to the `data-selected` attribute
+- Event props: `onClick`, `onInput`, `onSubmit`, `onChange`, `onKeyDown`
+- Derived attrs via function value: `hidden={() => !VanRs.get(visible)}`
+- Custom tags: lowercase camelCase converts to dash-case (`myWidget` -> `my-widget`)
 
-## Example
+## JSX Primitives
 
-See `examples/AppJsx.res` for a full JSX todo list example. To run it, open `examples/index-jsx.html` in a browser.
+```rescript
+VanRsJsx.string("text")   // => text child
+VanRsJsx.int(42)          // => int child
+VanRsJsx.float(3.14)      // => float child
+VanRsJsx.null             // => null child (renders nothing)
+VanRsJsx.array([...])     // => fragment of multiple children
+```
+
+**Note on text children:** JSX text children (`<div>hello</div>`) are implicitly converted to `VanRsJsx.string` calls by the JSX runtime. Explicit text via `VanRsJsx.string` is rarely needed in practice.
+
+## Full Example
+
+See `examples/AppJsx.res` for a complete JSX todo list application. Open `examples/index-jsx.html` in a browser to run it.
