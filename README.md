@@ -1,6 +1,25 @@
+<div align="center">
+
 # vanrs
 
-ReScript bindings for [VanJS](https://vanjs.org/) — zero-overhead reactive UI via direct FFI into vanjs-core v1.6.1.
+**ReScript bindings for [VanJS](https://vanjs.org/)** — zero-overhead reactive UI via direct FFI into vanjs-core v1.6.1.
+
+[![ReScript](https://img.shields.io/badge/Rescript-12.3.0-e34c4a?style=flat-square&logo=rescript&logoColor=e34c4a)](https://rescript-lang.org/)
+[![vanjs-core](https://img.shields.io/badge/vanjs--core-1.6.1-4db6ac?style=flat-square&logo=javascript&logoColor=4db6ac)](https://vanjs.org/)
+[![npm](https://img.shields.io/npm/v/vanrs?color=blue&style=flat-square)](https://www.npmjs.com/package/vanrs)
+[![MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
+
+</div>
+
+---
+
+<div align="center">
+
+[**ReScript**](https://rescript-lang.org/) &nbsp;|&nbsp; [**VanJS**](https://vanjs.org/)
+
+</div>
+
+---
 
 ## Overview
 
@@ -17,7 +36,7 @@ vanrs provides typed ReScript APIs for building reactive DOM UIs. State manageme
 - Hydration support for SSR scenarios
 - Type-safe event handlers and reactive attributes
 
-## Installation
+## 📦 Installation
 
 ### 1. Create a ReScript Application
 
@@ -33,7 +52,7 @@ See the [official ReScript documentation](https://rescript-lang.org/docs/manual/
 npm i vanjs-core vanrs
 ```
 
-**vanjs-core is a peer dependency** — you must install it explicitly. vanrs binds to vanjs-core v1.6.1 and expects it to be available at runtime.
+> **Note:** vanjs-core is a peer dependency — you must install it explicitly. vanrs binds to vanjs-core v1.6.1 and expects it to be available at runtime.
 
 ### 3. Configure `rescript.json`
 
@@ -56,7 +75,7 @@ For JSX support, the project already includes the correct configuration:
 }
 ```
 
-## Quick Start
+## ⚡ Quick Start
 
 ### Basic Reactive UI
 
@@ -97,21 +116,23 @@ let greeting = VanRs.derive(() => "Hello, " ++ VanRs.get(name) ++ "!")
 VanRs.set(name, "ReScript")
 ```
 
-## Project API and Testing Overview
+## 🧪 Testing
 
-See [docs/api-reference.md](docs/api-reference.md) for the complete public API surface.
+Test suite: **132 tests** (127 passing)
 
-Test suite (132 tests, 127 passing):
 ```sh
 pnpm res:test
 ```
 
 Build:
+
 ```sh
 pnpm res:build
 ```
 
-## JSX Support
+See [docs/api-reference.md](docs/api-reference.md) for the complete public API surface.
+
+## ⚛️ JSX Support
 
 VanRs supports JSX syntax with type-safe prop mapping via the `VanRsJsx` module:
 
@@ -128,13 +149,25 @@ let view = <button
 
 See [docs/jsx-mapping.md](docs/jsx-mapping.md) for the full JSX-to-API mapping, and [docs/api-reference.md](docs/api-reference.md) for complete API details.
 
-## Documentation
+## 📚 Documentation
 
-- [API Reference](docs/api-reference.md) — Complete public API documentation
-- [JSX Mapping](docs/jsx-mapping.md) — JSX syntax to VanRs API mapping
-- [Known Divergences](docs/divergences.md) — 5 known test failures from vanjs-core binding integration
+| Document | Description |
+|----------|-------------|
+| [API Reference](docs/api-reference.md) | Complete public API documentation |
+| [JSX Mapping](docs/jsx-mapping.md) | JSX syntax to VanRs API mapping |
+| [Known Divergences](docs/divergences.md) | 5 known test failures from vanjs-core binding integration |
 
-## Architecture Notes
+---
+
+<div align="center">
+
+**Explore the docs:** [API Reference](docs/api-reference.md) · [JSX Mapping](docs/jsx-mapping.md) · [Known Divergences](docs/divergences.md)
+
+</div>
+
+---
+
+## 🏗️ Architecture
 
 The public entry point is `VanRs`. Low-level vanjs-core FFI bindings are available via `VanRsVan` for advanced use cases requiring direct access to vanjs primitives.
 
