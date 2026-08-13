@@ -8,9 +8,9 @@
     "res:build": "rescript",
     "res:dev": "rescript watch",
     "res:clean": "rescript clean",
-    "res:test": "retest --with-dom ./test/res/*.res.mjs ./test/res/contract/*.res.mjs ./test/res/ffi/*.res.mjs ./test/res/api/*.res.mjs",
+    "res:test": "retest --with-dom ./test/res/*.res.mjs ./test/res/contract/*.res.mjs ./test/res/ffi/*.res.mjs ./test/res/api/*.res.mjs ./test/res/integration/*.res.mjs ./test/res/e2e/*.res.mjs",
     "serve": "http-server ./examples -p 8000",
-    "example:bundle": "deno bundle -o ./examples/index.mjs ./examples/App.res.mjs"
+    "example:bundle": "deno bundle -o ./examples/main-jsx.mjs ./examples/entryJsx.mjs && deno bundle -o ./examples/index.mjs ./examples/entry.mjs"
   },
   "author": {
     "name": "José Martínez Santana"

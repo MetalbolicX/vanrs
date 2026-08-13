@@ -25,6 +25,13 @@ type eventInit = {bubbles?: bool, cancelable?: bool}
 
 @send external click: VanRsDom.element => unit = "click"
 
+@set external setInputValue: (VanRsDom.element, string) => unit = "value"
+
+let dispatchInputEvent = (el: VanRsDom.element): unit => {
+  let event: VanRsDom.event = makeEventSimple("change")
+  ignore(dispatchEvent(el, event))
+}
+
 let makeContainer = (): VanRsDom.element => {
   let container = VanRsDom.element("div")
   let body = VanRsDom.body()

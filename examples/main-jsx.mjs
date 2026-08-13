@@ -1,4 +1,4 @@
-// node_modules/.pnpm/@rescript+runtime@12.2.0/node_modules/@rescript/runtime/lib/es6/Primitive_option.js
+// node_modules/.pnpm/@rescript+runtime@12.3.0/node_modules/@rescript/runtime/lib/es6/Primitive_option.js
 function some(x) {
   if (x === void 0) {
     return {
@@ -49,401 +49,180 @@ function fragment() {
 function byId(id) {
   return fromNullable(document.getElementById(id));
 }
-function body() {
-  return document.body;
-}
 
-// node_modules/.pnpm/@rescript+runtime@12.2.0/node_modules/@rescript/runtime/lib/es6/Belt_Array.js
-function concatMany(arrs) {
-  let lenArrs = arrs.length;
-  let totalLen = 0;
-  for (let i = 0; i < lenArrs; ++i) {
-    totalLen = totalLen + arrs[i].length | 0;
+// node_modules/.pnpm/vanjs-core@1.6.1/node_modules/vanjs-core/src/van.js
+var protoOf = Object.getPrototypeOf;
+var changedStates;
+var derivedStates;
+var curDeps;
+var curNewDerives;
+var alwaysConnectedDom = {
+  isConnected: 1
+};
+var gcCycleInMs = 1e3;
+var statesToGc;
+var propSetterCache = {};
+var objProto = protoOf(alwaysConnectedDom);
+var funcProto = protoOf(protoOf);
+var _undefined;
+var addAndScheduleOnFirst = (set3, s, f, waitMs) => (set3 ?? (waitMs ? setTimeout(f, waitMs) : queueMicrotask(f), /* @__PURE__ */ new Set())).add(s);
+var runAndCaptureDeps = (f, deps, arg) => {
+  let prevDeps = curDeps;
+  curDeps = deps;
+  try {
+    return f(arg);
+  } catch (e) {
+    console.error(e);
+    return arg;
+  } finally {
+    curDeps = prevDeps;
   }
-  let result = new Array(totalLen);
-  totalLen = 0;
-  for (let j = 0; j < lenArrs; ++j) {
-    let cur = arrs[j];
-    for (let k = 0, k_finish = cur.length; k < k_finish; ++k) {
-      result[totalLen] = cur[k];
-      totalLen = totalLen + 1 | 0;
+};
+var keepConnected = (l) => l.filter((b) => b._dom?.isConnected);
+var addStatesToGc = (d) => statesToGc = addAndScheduleOnFirst(statesToGc, d, () => {
+  for (let s of statesToGc) s._bindings = keepConnected(s._bindings), s._listeners = keepConnected(s._listeners);
+  statesToGc = _undefined;
+}, gcCycleInMs);
+var stateProto = {
+  get val() {
+    curDeps?._getters?.add(this);
+    return this.rawVal;
+  },
+  get oldVal() {
+    curDeps?._getters?.add(this);
+    return this._oldVal;
+  },
+  set val(v) {
+    curDeps?._setters?.add(this);
+    if (v !== this.rawVal) {
+      this.rawVal = v;
+      this._bindings.length + this._listeners.length ? (derivedStates?.add(this), changedStates = addAndScheduleOnFirst(changedStates, this, updateDoms)) : this._oldVal = v;
     }
   }
-  return result;
-}
-
-// node_modules/.pnpm/@rescript+runtime@12.2.0/node_modules/@rescript/runtime/lib/es6/Primitive_object.js
-function updateDummy(prim0, prim1) {
-  Object.assign(prim0, prim1);
-}
+};
+var state = (initVal) => ({
+  __proto__: stateProto,
+  rawVal: initVal,
+  _oldVal: initVal,
+  _bindings: [],
+  _listeners: []
+});
+var bind = (f, dom) => {
+  let deps = {
+    _getters: /* @__PURE__ */ new Set(),
+    _setters: /* @__PURE__ */ new Set()
+  }, binding = {
+    f
+  }, prevNewDerives = curNewDerives;
+  curNewDerives = [];
+  let newDom = runAndCaptureDeps(f, deps, dom);
+  newDom = (newDom ?? document).nodeType ? newDom : new Text(newDom);
+  for (let d of deps._getters) deps._setters.has(d) || (addStatesToGc(d), d._bindings.push(binding));
+  for (let l of curNewDerives) l._dom = newDom;
+  curNewDerives = prevNewDerives;
+  return binding._dom = newDom;
+};
+var derive = (f, s = state(), dom) => {
+  let deps = {
+    _getters: /* @__PURE__ */ new Set(),
+    _setters: /* @__PURE__ */ new Set()
+  }, listener = {
+    f,
+    s
+  };
+  listener._dom = dom ?? curNewDerives?.push(listener) ?? alwaysConnectedDom;
+  s.val = runAndCaptureDeps(f, deps, s.rawVal);
+  for (let d of deps._getters) deps._setters.has(d) || (addStatesToGc(d), d._listeners.push(listener));
+  return s;
+};
+var add = (dom, ...children) => {
+  for (let c2 of children.flat(Infinity)) {
+    let protoOfC = protoOf(c2 ?? 0);
+    let child = protoOfC === stateProto ? bind(() => c2.val) : protoOfC === funcProto ? bind(c2) : c2;
+    child != _undefined && dom.append(child);
+  }
+  return dom;
+};
+var tag = (ns, name, ...args) => {
+  let [{ is, ...props }, ...children] = protoOf(args[0] ?? 0) === objProto ? args : [
+    {},
+    ...args
+  ];
+  let dom = ns ? document.createElementNS(ns, name, {
+    is
+  }) : document.createElement(name, {
+    is
+  });
+  for (let [k, v] of Object.entries(props)) {
+    let getPropDescriptor = (proto) => proto && (Object.getOwnPropertyDescriptor(proto, k) ?? getPropDescriptor(protoOf(proto)));
+    let propSetter = !ns && !is && !name.includes("-") ? propSetterCache[name + "," + k] ??= getPropDescriptor(protoOf(dom))?.set ?? 0 : getPropDescriptor(protoOf(dom))?.set;
+    let isEvent = k.startsWith("on");
+    let setter = isEvent ? (v2, oldV) => {
+      let event = k.slice(2);
+      dom.removeEventListener(event, oldV);
+      dom.addEventListener(event, v2);
+    } : propSetter ? propSetter.bind(dom) : dom.setAttribute.bind(dom, k);
+    let protoOfV = protoOf(v ?? 0);
+    isEvent || protoOfV === funcProto && (v = derive(v), protoOfV = stateProto);
+    protoOfV === stateProto ? bind(() => (setter(v.val, v._oldVal), dom)) : setter(v);
+  }
+  return add(dom, children);
+};
+var handler = (ns) => ({
+  get: (_, name) => tag.bind(_undefined, ns, name)
+});
+var update = (dom, newDom) => newDom ? newDom !== dom && dom.replaceWith(newDom) : dom.remove();
+var updateDoms = () => {
+  let iterationsLeft = 100, derivedStatesArray = [
+    ...changedStates
+  ].filter((s) => s.rawVal !== s._oldVal);
+  do {
+    derivedStates = /* @__PURE__ */ new Set();
+    for (let l of new Set(derivedStatesArray.flatMap((s) => s._listeners = keepConnected(s._listeners)))) derive(l.f, l.s, l._dom), l._dom = _undefined;
+  } while (--iterationsLeft && (derivedStatesArray = [
+    ...derivedStates
+  ]).length);
+  let changedStatesArray = [
+    ...changedStates
+  ].filter((s) => s.rawVal !== s._oldVal);
+  changedStates = _undefined;
+  for (let b of new Set(changedStatesArray.flatMap((s) => s._bindings = keepConnected(s._bindings)))) update(b._dom, bind(b.f, b._dom)), b._dom = _undefined;
+  for (let s of changedStatesArray) s._oldVal = s.rawVal;
+};
+var van_default = {
+  tags: new Proxy((ns) => new Proxy(tag, handler(ns)), handler()),
+  hydrate: (dom, f) => update(dom, bind(f, dom)),
+  add,
+  state,
+  derive
+};
 
 // src/VanRsState.res.mjs
-var nextId = {
-  contents: 0
-};
-var currentDeps = {
-  contents: void 0
-};
-var changedCores = {
-  contents: []
-};
-var isFlushScheduled = {
-  contents: false
-};
-var statesToGc = {
-  contents: void 0
-};
-function makeId() {
-  nextId.contents = nextId.contents + 1 | 0;
-  return nextId.contents;
-}
-function hasCore(items, target) {
-  return items.some((item) => item.id === target.id);
-}
-function hasBinding(items, target) {
-  return items.some((item) => item.bindingId === target.bindingId);
-}
-function hasListener(items, target) {
-  return items.some((item) => item.listenerId === target.listenerId);
-}
-function addUniqueCore(items, target) {
-  if (hasCore(items, target)) {
-    return items;
-  } else {
-    return concatMany([
-      items,
-      [
-        target
-      ]
-    ]);
-  }
-}
-function depsWithoutSetters(input2) {
-  return input2.getters.filter((getter) => !input2.setters.some((setter) => setter.id === getter.id));
-}
-function withCapturedDeps(f) {
-  let deps = {
-    getters: [],
-    setters: []
-  };
-  let previousDeps = currentDeps.contents;
-  currentDeps.contents = deps;
-  let result = f();
-  currentDeps.contents = previousDeps;
-  return {
-    result,
-    deps
-  };
-}
-function removeListenerFromCore(targetCore, listenerId) {
-  targetCore.listeners = targetCore.listeners.filter((listener) => listener.listenerId !== listenerId);
-}
-function addBindingToCore(targetCore, targetBinding) {
-  if (!hasBinding(targetCore.bindings, targetBinding)) {
-    targetCore.bindings = concatMany([
-      targetCore.bindings,
-      [
-        targetBinding
-      ]
-    ]);
-    return;
-  }
-}
-function addListenerToCore(targetCore, targetListener) {
-  if (!hasListener(targetCore.listeners, targetListener)) {
-    targetCore.listeners = concatMany([
-      targetCore.listeners,
-      [
-        targetListener
-      ]
-    ]);
-    return;
-  }
-}
-function keepConnectedBindings(items) {
-  return items.filter((item) => {
-    let dom = item.bindingDom;
-    if (dom !== void 0) {
-      return valFromOption(dom).isConnected;
-    } else {
-      return true;
-    }
-  });
-}
-function keepConnectedListeners(items) {
-  return items.filter((item) => {
-    let dom = item.listenerDom;
-    if (dom !== void 0) {
-      return valFromOption(dom).isConnected;
-    } else {
-      return true;
-    }
-  });
-}
-function runGc() {
-  let cores = statesToGc.contents;
-  if (cores !== void 0) {
-    cores.forEach((targetCore) => {
-      targetCore.bindings = keepConnectedBindings(targetCore.bindings);
-      targetCore.listeners = keepConnectedListeners(targetCore.listeners);
-    });
-    statesToGc.contents = void 0;
-    return;
-  }
-}
-function addStateToGc(targetCore) {
-  let cores = statesToGc.contents;
-  if (cores !== void 0) {
-    if (!hasCore(cores, targetCore)) {
-      statesToGc.contents = concatMany([
-        cores,
-        [
-          targetCore
-        ]
-      ]);
-      return;
-    } else {
-      return;
-    }
-  } else {
-    statesToGc.contents = [
-      targetCore
-    ];
-    setTimeout(runGc, 1e3);
-    return;
-  }
-}
-function collectListeners(cores) {
-  let output = {
-    contents: []
-  };
-  cores.forEach((targetCore) => {
-    targetCore.listeners = keepConnectedListeners(targetCore.listeners);
-    targetCore.listeners.forEach((item) => {
-      if (!hasListener(output.contents, item)) {
-        output.contents = concatMany([
-          output.contents,
-          [
-            item
-          ]
-        ]);
-        return;
-      }
-    });
-  });
-  return output.contents;
-}
-function collectBindings(cores) {
-  let output = {
-    contents: []
-  };
-  cores.forEach((targetCore) => {
-    targetCore.bindings = keepConnectedBindings(targetCore.bindings);
-    targetCore.bindings.forEach((item) => {
-      if (!hasBinding(output.contents, item)) {
-        output.contents = concatMany([
-          output.contents,
-          [
-            item
-          ]
-        ]);
-        return;
-      }
-    });
-  });
-  return output.contents;
-}
-function onlyChanged(cores) {
-  return cores.filter((targetCore) => targetCore.hasChanged());
-}
-function flush() {
-  let changedAccumulated = {
-    contents: []
-  };
-  let runDerived = (_iteration) => {
-    while (true) {
-      let iteration = _iteration;
-      let changedNow = onlyChanged(changedCores.contents);
-      changedCores.contents = [];
-      changedNow.forEach((targetCore) => {
-        changedAccumulated.contents = addUniqueCore(changedAccumulated.contents, targetCore);
-      });
-      if (!(iteration < 100 && changedNow.length !== 0)) {
-        return;
-      }
-      let listeners = collectListeners(changedNow);
-      listeners.forEach((listener) => listener.listenerRun());
-      _iteration = iteration + 1 | 0;
-      continue;
-    }
-    ;
-  };
-  runDerived(0);
-  let bindings = collectBindings(changedAccumulated.contents);
-  bindings.forEach((binding) => binding.bindingRun());
-  changedAccumulated.contents.forEach((targetCore) => targetCore.syncOld());
-  isFlushScheduled.contents = false;
-  if (changedCores.contents.length !== 0) {
-    return scheduleFlush();
-  }
-}
-function scheduleFlush() {
-  if (!isFlushScheduled.contents) {
-    isFlushScheduled.contents = true;
-    queueMicrotask(flush);
-    return;
-  }
-}
-function state(initial) {
-  let id = makeId();
-  let stateValue = {};
-  let coreValue = {};
-  updateDummy(stateValue, {
-    core: coreValue,
-    rawVal: initial,
-    oldVal: initial
-  });
-  updateDummy(coreValue, {
-    id,
-    bindings: [],
-    listeners: [],
-    hasChanged: () => stateValue.rawVal !== stateValue.oldVal,
-    syncOld: () => {
-      stateValue.oldVal = stateValue.rawVal;
-    }
-  });
-  return stateValue;
+function state2(initial) {
+  return van_default.state(initial);
 }
 function get(input2) {
-  let deps = currentDeps.contents;
-  if (deps !== void 0) {
-    deps.getters = addUniqueCore(deps.getters, input2.core);
-  }
-  return input2.rawVal;
+  return input2.val;
 }
 function raw(input2) {
   return input2.rawVal;
 }
 function set(input2, nextValue) {
-  let deps = currentDeps.contents;
-  if (deps !== void 0) {
-    deps.setters = addUniqueCore(deps.setters, input2.core);
-  }
-  if (input2.rawVal === nextValue) {
-    return;
-  }
-  input2.rawVal = nextValue;
-  let targetCore = input2.core;
-  if (targetCore.bindings.length !== 0 || targetCore.listeners.length !== 0) {
-    changedCores.contents = addUniqueCore(changedCores.contents, targetCore);
-    return scheduleFlush();
-  } else {
-    input2.oldVal = nextValue;
-    return;
-  }
+  input2.val = nextValue;
 }
-function derive(f) {
-  let firstRun = withCapturedDeps(f);
-  let derivedState = state(firstRun.result);
-  let listenerId = makeId();
-  let derivedListener = {};
-  updateDummy(derivedListener, {
-    listenerId,
-    listenerRun: () => {
-      derivedListener.listenerDeps.forEach((dep) => removeListenerFromCore(dep, derivedListener.listenerId));
-      let captured = withCapturedDeps(f);
-      set(derivedState, captured.result);
-      let nextDeps = depsWithoutSetters(captured.deps);
-      derivedListener.listenerDeps = nextDeps;
-      nextDeps.forEach((dep) => {
-        addStateToGc(dep);
-        addListenerToCore(dep, derivedListener);
-      });
-    },
-    listenerDeps: [],
-    listenerDom: void 0
-  });
-  let initialDeps = depsWithoutSetters(firstRun.deps);
-  derivedListener.listenerDeps = initialDeps;
-  initialDeps.forEach((dep) => {
-    addStateToGc(dep);
-    addListenerToCore(dep, derivedListener);
-  });
-  return derivedState;
+function derive2(f) {
+  return van_default.derive(f);
 }
-function watch(dom, f) {
-  let firstRun = withCapturedDeps(() => f());
-  let listenerId = makeId();
-  let sideEffectListener = {};
-  updateDummy(sideEffectListener, {
-    listenerId,
-    listenerRun: () => {
-      sideEffectListener.listenerDeps.forEach((dep) => removeListenerFromCore(dep, sideEffectListener.listenerId));
-      let captured = withCapturedDeps(() => f());
-      let nextDeps = depsWithoutSetters(captured.deps);
-      sideEffectListener.listenerDeps = nextDeps;
-      nextDeps.forEach((dep) => {
-        addStateToGc(dep);
-        addListenerToCore(dep, sideEffectListener);
-      });
-    },
-    listenerDeps: [],
-    listenerDom: dom
-  });
-  let initialDeps = depsWithoutSetters(firstRun.deps);
-  sideEffectListener.listenerDeps = initialDeps;
-  initialDeps.forEach((dep) => {
-    addStateToGc(dep);
-    addListenerToCore(dep, sideEffectListener);
-  });
+function watch(_dom, f) {
+  van_default.derive(f);
 }
 function bindNode(render) {
-  let firstRun = withCapturedDeps(() => render(void 0));
-  let node2 = firstRun.result;
-  let firstDom = node2 !== void 0 ? valFromOption(node2) : text("");
-  let bindingId = makeId();
-  let domBinding = {};
-  updateDummy(domBinding, {
-    bindingId,
-    bindingRun: () => {
-      domBinding.bindingDeps.forEach((dep) => {
-        let bindingId2 = domBinding.bindingId;
-        dep.bindings = dep.bindings.filter((binding) => binding.bindingId !== bindingId2);
-      });
-      let captured = withCapturedDeps(() => render(domBinding.bindingDom));
-      let match = domBinding.bindingDom;
-      let match$1 = captured.result;
-      if (match !== void 0) {
-        let previousDom = valFromOption(match);
-        if (match$1 !== void 0) {
-          let nextDom = valFromOption(match$1);
-          if (previousDom !== nextDom) {
-            previousDom.replaceWith(nextDom);
-          }
-          domBinding.bindingDom = some(nextDom);
-        } else {
-          previousDom.remove();
-          domBinding.bindingDom = void 0;
-        }
-      }
-      let match$2 = domBinding.bindingDom;
-      let nextDeps = match$2 !== void 0 ? depsWithoutSetters(captured.deps) : [];
-      domBinding.bindingDeps = nextDeps;
-      nextDeps.forEach((dep) => {
-        addStateToGc(dep);
-        addBindingToCore(dep, domBinding);
-      });
-    },
-    bindingDeps: [],
-    bindingDom: some(firstDom)
+  let initialOpt = render(void 0);
+  let initial = initialOpt !== void 0 ? valFromOption(initialOpt) : text("");
+  van_default.derive(() => {
+    render(some(initial));
   });
-  let initialDeps = depsWithoutSetters(firstRun.deps);
-  domBinding.bindingDeps = initialDeps;
-  initialDeps.forEach((dep) => {
-    addStateToGc(dep);
-    addBindingToCore(dep, domBinding);
-  });
-  return firstDom;
+  return initial;
 }
 
 // src/VanRsElement.res.mjs
@@ -475,36 +254,58 @@ function childToNode(value) {
     case "StateText":
       let stateValue = value._0;
       let domNode = text(get(stateValue));
-      watch(some(domNode), () => {
+      let watcher = watch(void 0, () => {
         domNode.nodeValue = get(stateValue);
       });
+      domNode._vanRsWatcher = watcher;
       return some(domNode);
     case "StateInt":
       let stateValue$1 = value._0;
       let domNode$1 = text(get(stateValue$1).toString());
-      watch(some(domNode$1), () => {
+      let watcher$1 = watch(void 0, () => {
         domNode$1.nodeValue = get(stateValue$1).toString();
       });
+      domNode$1._vanRsWatcher = watcher$1;
       return some(domNode$1);
     case "StateFloat":
       let stateValue$2 = value._0;
       let domNode$2 = text(get(stateValue$2).toString());
-      watch(some(domNode$2), () => {
+      let watcher$2 = watch(void 0, () => {
         domNode$2.nodeValue = get(stateValue$2).toString();
       });
+      domNode$2._vanRsWatcher = watcher$2;
       return some(domNode$2);
     case "StateBool":
       let stateValue$3 = value._0;
       let value$1 = get(stateValue$3);
       let domNode$3 = text(value$1 ? "true" : "false");
-      watch(some(domNode$3), () => {
+      let watcher$3 = watch(void 0, () => {
         let value2 = get(stateValue$3);
         domNode$3.nodeValue = value2 ? "true" : "false";
       });
+      domNode$3._vanRsWatcher = watcher$3;
       return some(domNode$3);
     case "Derived":
       let render = value._0;
-      return some(bindNode((_previous) => childToNode(render())));
+      let previousNode = {
+        contents: void 0
+      };
+      return some(bindNode((_previous) => {
+        let newNodeOpt = childToNode(render());
+        let match = previousNode.contents;
+        if (match !== void 0) {
+          if (newNodeOpt !== void 0) {
+            let newNode = valFromOption(newNodeOpt);
+            valFromOption(match).replaceWith(newNode);
+            previousNode.contents = some(newNode);
+          } else {
+            previousNode.contents = void 0;
+          }
+        } else if (newNodeOpt !== void 0) {
+          previousNode.contents = some(valFromOption(newNodeOpt));
+        }
+        return newNodeOpt;
+      }));
     case "Stateful":
       return some(bindNode(value._0));
     case "Fragment":
@@ -544,65 +345,87 @@ function element2(namespaceUri, tagName, propsOpt, children) {
       case "StateAttr":
         let stateValue = property._1;
         let name = property._0;
-        return watch(some(dom), () => setStringAttribute(dom, name, get(stateValue)));
+        let watcher = watch(void 0, () => setStringAttribute(dom, name, get(stateValue)));
+        dom._vanRsWatcher = watcher;
+        return;
       case "StateBoolAttr":
         let stateValue$1 = property._1;
         let name$1 = property._0;
-        return watch(some(dom), () => setBoolAttribute(dom, name$1, get(stateValue$1)));
+        let watcher$1 = watch(void 0, () => setBoolAttribute(dom, name$1, get(stateValue$1)));
+        dom._vanRsWatcher = watcher$1;
+        return;
       case "StateIntAttr":
         let stateValue$2 = property._1;
         let name$2 = property._0;
-        return watch(some(dom), () => setStringAttribute(dom, name$2, get(stateValue$2).toString()));
+        let watcher$2 = watch(void 0, () => setStringAttribute(dom, name$2, get(stateValue$2).toString()));
+        dom._vanRsWatcher = watcher$2;
+        return;
       case "StateFloatAttr":
         let stateValue$3 = property._1;
         let name$3 = property._0;
-        return watch(some(dom), () => setStringAttribute(dom, name$3, get(stateValue$3).toString()));
+        let watcher$3 = watch(void 0, () => setStringAttribute(dom, name$3, get(stateValue$3).toString()));
+        dom._vanRsWatcher = watcher$3;
+        return;
       case "StateOn":
         let stateValue$4 = property._1;
         let eventName2 = property._0;
         let previousHandler = {
           contents: void 0
         };
-        return watch(some(dom), () => {
+        let watcher$4 = watch(void 0, () => {
           let nextHandler = get(stateValue$4);
-          let handler = previousHandler.contents;
-          if (handler !== void 0) {
-            dom.removeEventListener(eventName2, handler);
+          let handler2 = previousHandler.contents;
+          if (handler2 !== void 0) {
+            dom.removeEventListener(eventName2, handler2);
           }
           dom.addEventListener(eventName2, nextHandler);
           previousHandler.contents = nextHandler;
         });
+        dom._vanRsWatcher = watcher$4;
+        return;
       case "DerivedAttr":
         let deriveValue = property._1;
         let name$4 = property._0;
-        return watch(some(dom), () => setStringAttribute(dom, name$4, deriveValue()));
+        let watcher$5 = watch(void 0, () => setStringAttribute(dom, name$4, deriveValue()));
+        dom._vanRsWatcher = watcher$5;
+        return;
       case "DerivedBoolAttr":
         let deriveValue$1 = property._1;
         let name$5 = property._0;
-        return watch(some(dom), () => setBoolAttribute(dom, name$5, deriveValue$1()));
+        let watcher$6 = watch(void 0, () => setBoolAttribute(dom, name$5, deriveValue$1()));
+        dom._vanRsWatcher = watcher$6;
+        return;
       case "DerivedIntAttr":
         let deriveValue$2 = property._1;
         let name$6 = property._0;
-        return watch(some(dom), () => setStringAttribute(dom, name$6, deriveValue$2().toString()));
+        let watcher$7 = watch(void 0, () => setStringAttribute(dom, name$6, deriveValue$2().toString()));
+        dom._vanRsWatcher = watcher$7;
+        return;
       case "DerivedFloatAttr":
         let deriveValue$3 = property._1;
         let name$7 = property._0;
-        return watch(some(dom), () => setStringAttribute(dom, name$7, deriveValue$3().toString()));
+        let watcher$8 = watch(void 0, () => setStringAttribute(dom, name$7, deriveValue$3().toString()));
+        dom._vanRsWatcher = watcher$8;
+        return;
       case "DerivedOn":
         let deriveValue$4 = property._1;
         let eventName$1 = property._0;
         let previousHandler$1 = {
           contents: void 0
         };
-        return watch(some(dom), () => {
+        let watcher$9 = watch(void 0, () => {
           let nextHandler = deriveValue$4();
-          let handler = previousHandler$1.contents;
-          if (handler !== void 0) {
-            dom.removeEventListener(eventName$1, handler);
+          let handler2 = previousHandler$1.contents;
+          if (handler2 !== void 0) {
+            dom.removeEventListener(eventName$1, handler2);
           }
           dom.addEventListener(eventName$1, nextHandler);
           previousHandler$1.contents = nextHandler;
         });
+        dom._vanRsWatcher = watcher$9;
+        return;
+      case "Is":
+        return setStringAttribute(dom, "is", property._0);
     }
   });
   children.forEach((child) => addChild(dom, child));
@@ -611,7 +434,7 @@ function element2(namespaceUri, tagName, propsOpt, children) {
     _0: dom
   };
 }
-function add(parent, children) {
+function add2(parent, children) {
   children.forEach((child) => addChild(parent, child));
   return parent;
 }
@@ -721,11 +544,11 @@ function floatAttr(name, value) {
     _1: value
   };
 }
-function on(eventName2, handler) {
+function on(eventName2, handler2) {
   return {
     TAG: "On",
     _0: eventName2,
-    _1: handler
+    _1: handler2
   };
 }
 function stateAttr(name, value) {
@@ -791,15 +614,14 @@ function derivedFloatAttr(name, deriveValue) {
     _1: deriveValue
   };
 }
-var state2 = state;
+var state3 = state2;
 var get2 = get;
 var set2 = set;
 var raw2 = raw;
-var derive2 = derive;
+var derive3 = derive2;
 var nodeById = byId;
-var body2 = body;
 var nullChild = "Null";
-var add2 = add;
+var add3 = add2;
 var make2 = make;
 var makeNs2 = makeNs;
 
@@ -810,7 +632,8 @@ var SVG_TAGS = /* @__PURE__ */ new Set([
   "circle",
   "path"
 ]);
-var isState = (value) => value !== null && typeof value === "object" && Object.prototype.hasOwnProperty.call(value, "core") && Object.prototype.hasOwnProperty.call(value, "rawVal") && Object.prototype.hasOwnProperty.call(value, "oldVal");
+var isState = (value) => value !== null && typeof value === "object" && /* val is defined on the prototype for both state and derived state */
+Object.getPrototypeOf(value) !== null && Object.getOwnPropertyDescriptor(Object.getPrototypeOf(value), "val") !== void 0 && typeof value.rawVal !== "undefined" && typeof value.oldVal !== "undefined";
 var isChild = (value) => value !== null && typeof value === "object" && typeof value.TAG === "string";
 var isNode = (value) => typeof Node !== "undefined" && value instanceof Node;
 var normalizeCustomTagName = (tagName) => {
@@ -932,7 +755,7 @@ var toStateAttr = (name, stateValue) => {
   if (typeof sample === "boolean") {
     return stateBoolAttr(targetName, stateValue);
   }
-  return stateAttr(targetName, derive2(() => String(get2(stateValue))));
+  return stateAttr(targetName, derive3(() => String(get2(stateValue))));
 };
 var toProp = (name, value) => {
   if (name === "children" || name === "key" || name === "ref") {
@@ -1015,6 +838,25 @@ var Elements = {
   someElement: Elements_someElement
 };
 
+// node_modules/.pnpm/@rescript+runtime@12.3.0/node_modules/@rescript/runtime/lib/es6/Belt_Array.js
+function concatMany(arrs) {
+  let lenArrs = arrs.length;
+  let totalLen = 0;
+  for (let i = 0; i < lenArrs; ++i) {
+    totalLen = totalLen + arrs[i].length | 0;
+  }
+  let result = new Array(totalLen);
+  totalLen = 0;
+  for (let j = 0; j < lenArrs; ++j) {
+    let cur = arrs[j];
+    for (let k = 0, k_finish = cur.length; k < k_finish; ++k) {
+      result[totalLen] = cur[k];
+      totalLen = totalLen + 1 | 0;
+    }
+  }
+  return result;
+}
+
 // examples/AppJsx.res.mjs
 function readInputValue(event) {
   let input2 = event.target;
@@ -1089,10 +931,10 @@ function filterButton(label2, mode, filterState) {
   });
 }
 function app() {
-  let nextId2 = {
+  let nextId = {
     contents: 4
   };
-  let todos = state2([
+  let todos = state3([
     {
       id: 1,
       title: "Build a tiny reactive UI",
@@ -1109,9 +951,9 @@ function app() {
       completed: false
     }
   ]);
-  let newTodo = state2("");
-  let filter = state2("All");
-  let visibleTodos = derive2(() => {
+  let newTodo = state3("");
+  let filter = state3("All");
+  let visibleTodos = derive3(() => {
     let allTodos = get2(todos);
     let match = get2(filter);
     switch (match) {
@@ -1123,23 +965,25 @@ function app() {
         return allTodos.filter((todo) => todo.completed);
     }
   });
-  let hasTodos = derive2(() => get2(todos).length !== 0);
-  let hasCompleted = derive2(() => get2(todos).some((todo) => todo.completed));
-  let activeCount = derive2(() => get2(todos).filter((todo) => !todo.completed).length);
+  let hasTodos = derive3(() => get2(todos).length !== 0);
+  let hasCompleted = derive3(() => get2(todos).some((todo) => todo.completed));
+  let activeCount = derive3(() => get2(todos).filter((todo) => !todo.completed).length);
   let addTodo = () => {
     let title = get2(newTodo).trim();
     if (title === "") {
       return;
     }
-    let id = nextId2.contents;
-    nextId2.contents = nextId2.contents + 1 | 0;
+    let id = nextId.contents;
+    nextId.contents = nextId.contents + 1 | 0;
     let next = concatMany([
       get2(todos),
-      [{
-        id,
-        title,
-        completed: false
-      }]
+      [
+        {
+          id,
+          title,
+          completed: false
+        }
+      ]
     ]);
     set2(todos, next);
     set2(newTodo, "");
@@ -1236,21 +1080,12 @@ function app() {
     }))
   });
 }
-function mount() {
-  let root = nodeById("app");
-  if (root !== void 0) {
-    add2(valFromOption(root), [app()]);
-    return;
-  }
-  let body3 = body2();
-  add2(body3, [app()]);
+function makeApp(container) {
+  return add3(container, [
+    app()
+  ]);
 }
-mount();
-export {
-  app,
-  clearNewTodoInput,
-  filterButton,
-  mount,
-  readInputValue,
-  todoItem
-};
+
+// examples/entryJsx.mjs
+var c = document.getElementById("app");
+if (c) makeApp(c);

@@ -185,13 +185,6 @@ let app = (): VanRsJsx.element => {
   </div>
 }
 
-let mount = (): unit => {
-  switch VanRs.nodeById("app") {
-  | Some(root) => VanRs.add(root, [app()])->ignore
-  | None =>
-    let body = VanRs.body()
-    VanRs.add(body, [app()])->ignore
-  }
+let makeApp = (container: VanRs.element): VanRs.element => {
+  VanRs.add(container, [app()])
 }
-
-mount()

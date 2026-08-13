@@ -25,6 +25,10 @@ type eventInit = {bubbles?: bool, cancelable?: bool}
 
 @send external click: VanRsDom.element => unit = "click"
 
+@set external setInputValue: (VanRsDom.element, string) => unit = "value"
+
+let dispatchInputEvent: VanRsDom.element => unit
+
 let makeContainer: unit => VanRsDom.element
 
 let removeContainer: VanRsDom.element => unit

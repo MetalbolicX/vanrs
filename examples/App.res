@@ -238,14 +238,6 @@ let app = (): VanRs.child => {
   )
 }
 
-let mount = (): unit => {
-  switch VanRs.nodeById("app") {
-  | Some(root) =>
-    ignore(VanRs.add(root, [app()]))
-  | None =>
-    let body = VanRs.body()
-    ignore(VanRs.add(body, [app()]))
-  }
+let makeApp = (container: VanRs.element): VanRs.element => {
+  VanRs.add(container, [app()])
 }
-
-mount()
