@@ -47,6 +47,7 @@ type tagFunc
    =========================================================================== */
 
 @send external derive: (van, () => 'a) => stateT = "derive"
+@send external deriveWithDom: (van, () => 'a, option<stateT>, VanRsDom.node) => stateT = "derive"
 
 /* ===========================================================================
    add — (dom: Element, child: ChildDom) => Element

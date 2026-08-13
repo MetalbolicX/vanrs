@@ -97,27 +97,9 @@ let rec childToNode = (value: child): option<VanRsDom.node> =>
     domNode->VanRsDom.setWatcher(watcher)
     Some(domNode)
   | Derived(render) =>
-    /* Track the previous node to handle element type changes.
-       When dependencies change and render() produces a different node type,
-       we call replaceWith to update the DOM. */
-    let previousNode: ref<option<VanRsDom.node>> = ref(None)
-    Some(VanRsState.bindNode(_previous => {
-      let newNodeOpt = childToNode(render())
-      switch (previousNode.contents, newNodeOpt) {
-      | (Some(oldNode), Some(newNode)) =>
-        /* Different node type produced - replace the old one */
-        oldNode->VanRsDom.replaceWith(newNode)
-        previousNode.contents = Some(newNode)
-      | (None, Some(newNode)) =>
-        /* First render - store the node */
-        previousNode.contents = Some(newNode)
-      | (Some(_), None) =>
-        /* Node removed - clear the tracker */
-        previousNode.contents = None
-      | (None, None) => ()
-      }
-      newNodeOpt
-    }))
+    /* bindNode reconciles the DOM: it re-renders on dep changes and
+       replaceWith/remove the previous node once it is connected. */
+    Some(VanRsState.bindNode(_previous => childToNode(render())))
   | Stateful(render) =>
     Some(VanRsState.bindNode(render))
   }
@@ -220,16 +202,21 @@ let addToNode = (parent: VanRsDom.node, children: array<child>): VanRsDom.node =
 }
 
 let hydrate = (existing: VanRsDom.node, render: option<VanRsDom.node> => option<VanRsDom.node>): option<VanRsDom.node> => {
-  /* Resolve the render fn once. If the caller wants reactive updates tied to
-     state deps, they should wrap the render fn accordingly (Phase 4+5
-     bindNode pattern); vanjs's reactive binding pathway requires internal
-     access and is a documented known divergence. */
-  switch render(Some(existing)) {
-  | Some(next) =>
-    if existing !== next {
-      ignore(VanRsDom.replaceWith(existing, next))
-    }
-    Some(next)
-  | None => Some(existing)
+  /* Establish a reactive binding: render once to get the new node, swap it
+     into the document, and keep it in sync via bindNode's listener. The
+     wrapper maps the first call (None) to Some(existing) so the render fn
+     sees the node being hydrated. */
+  let next =
+    VanRsState.bindNode(previous =>
+      render(
+        switch previous {
+        | Some(_) => previous
+        | None => Some(existing)
+        },
+      )
+    )
+  if existing !== next {
+    ignore(VanRsDom.replaceWith(existing, next))
   }
+  Some(next)
 }
