@@ -35,6 +35,7 @@ vanrs provides typed ReScript APIs for building reactive DOM UIs. State manageme
 - JSX support via `VanRsJsx` module (ReScript JSX v4)
 - Hydration support for SSR scenarios
 - Type-safe event handlers and reactive attributes
+- Opt-in `VanRs.safeUrl` helper for untrusted URL-bearing attributes
 
 ## 📦 Installation
 
@@ -118,7 +119,7 @@ VanRs.set(name, "ReScript")
 
 ## 🧪 Testing
 
-Test suite: **132 tests** (127 passing)
+Test suite: **163 tests** (223 assertions, all passing)
 
 ```sh
 pnpm res:test
@@ -170,6 +171,19 @@ See [docs/jsx-mapping.md](docs/jsx-mapping.md) for the full JSX-to-API mapping, 
 ## 🏗️ Architecture
 
 The public entry point is `VanRs`. Low-level vanjs-core FFI bindings are available via `VanRsVan` for advanced use cases requiring direct access to vanjs primitives.
+
+## 🔒 Security
+
+VanRs is safe-by-design for normal DOM construction: string children become text nodes (no HTML parsing), attributes route through `setAttribute` only (not DOM property setters), and event handlers are typed as functions (no string handlers). The one remaining gap is **URL-bearing attributes** (`href`, `src`, `action`, `formaction`, `xlink:href`). When you bind an untrusted string to any of these, wrap it with `VanRs.safeUrl`:
+
+```rescript
+let link = VanRs.a(
+  ~props=[VanRs.attr("href", VanRs.safeUrl(userInput))],
+  [VanRs.text("open")],
+)
+```
+
+`safeUrl` neutralizes `javascript:`, `vbscript:`, `file:`, `data:text/*`, and unknown schemes (returning `""`), and defeats control-character tricks like `"java\tscript:"`. It is opt-in; VanRs never sanitizes implicitly. See the [API Reference](docs/api-reference.md#security-helpers) for the full contract.
 
 ## License
 

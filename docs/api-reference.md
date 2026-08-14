@@ -518,6 +518,41 @@ let result: node = VanRsVan.hydrate(van, existingNode, renderFn)
 
 ---
 
+## Security Helpers
+
+### URL Scheme Sanitizer
+
+```rescript
+let safeUrl: string => string
+```
+
+Neutralizes dangerous URL schemes for untrusted strings bound to URL-bearing attributes (`href`, `src`, `action`, `formaction`, `xlink:href`).
+
+**Rules:**
+
+- Strips ASCII control characters (`0x00`-`0x1F`, `0x7F`) — mirrors how browsers normalize schemes, so `"java\tscript:"` is detected as `javascript:`.
+- Trims surrounding ASCII whitespace.
+- Allowlists `http`, `https`, `mailto`, `tel`, `ftp`, `ftps` and returns them unchanged.
+- Allows `data:image/*` (legitimate inlined image URIs); blocks other `data:` types.
+- Returns the input unchanged for relative URLs and anchors (`/path`, `./foo`, `#anchor`, `?q=1`).
+- Returns `""` for `javascript:`, `vbscript:`, `file:`, `data:text/*`, `data:application/*`, and unknown schemes.
+
+**Usage:**
+
+```rescript
+let userUrl: string = readUserInput()
+
+// Safe: blocked URL neutralized to ""
+let link = VanRs.a(
+  ~props=[VanRs.attr("href", VanRs.safeUrl(userUrl))],
+  [VanRs.text("open")],
+)
+```
+
+**Why opt-in:** VanRs is safe-by-design for normal DOM construction — string children become text nodes, attributes are set via `setAttribute`, and event handlers are typed as functions (no string handlers). This helper exists for the one remaining gap: URL-bearing attributes with untrusted values. Treat `""` as "do not render" or map it to a placeholder in your application layer.
+
+---
+
 ## Type Summary
 
 ### child

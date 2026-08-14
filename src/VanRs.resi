@@ -92,4 +92,6 @@ let svg: (~props: array<prop>=?, array<child>) => child
 let circle: (~props: array<prop>=?, array<child>) => child
 let path: (~props: array<prop>=?, array<child>) => child
 
+let safeUrl: string => string
+
 module Jsx = VanRsJsx

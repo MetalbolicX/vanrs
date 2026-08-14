@@ -98,4 +98,6 @@ let svg = VanRsTags.svg
 let circle = VanRsTags.circle
 let path = VanRsTags.path
 
+let safeUrl = VanRsSecure.safeUrl
+
 module Jsx = VanRsJsx
