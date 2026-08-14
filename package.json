@@ -1,6 +1,7 @@
 {
   "name": "vanrs",
-  "version": "0.2.0",
+  "version": "1.1.0",
+  "packageManager": "pnpm@11.21.0",
   "description": "Frontend frame for rescript inspired by vanjs",
   "type": "module",
   "scripts": {
@@ -9,8 +10,11 @@
     "res:dev": "rescript watch",
     "res:clean": "rescript clean",
     "res:test": "retest --with-dom ./test/res/*.res.mjs ./test/res/contract/*.res.mjs ./test/res/ffi/*.res.mjs ./test/res/api/*.res.mjs ./test/res/integration/*.res.mjs ./test/res/e2e/*.res.mjs",
+    "build": "pnpm res:build && rolldown -c rolldown.config.mjs",
+    "prepublishOnly": "pnpm build",
     "serve": "http-server ./examples -p 8000",
-    "example:bundle": "deno bundle -o ./examples/main-jsx.mjs ./examples/entryJsx.mjs && deno bundle -o ./examples/index.mjs ./examples/entry.mjs"
+    "example:bundle": "deno bundle -o ./examples/main-jsx.mjs ./examples/entryJsx.mjs && deno bundle -o ./examples/index.mjs ./examples/entry.mjs",
+    "smoke:consumer": "node ./scripts/smoke-consumer.mjs"
   },
   "author": {
     "name": "José Martínez Santana"
@@ -23,7 +27,9 @@
     "url": "https://github.com/MetalbolicX/vanrs/issues"
   },
   "files": [
-    "dist"
+    "dist",
+    "src",
+    "rescript.json"
   ],
   "main": "dist/vanrs.mjs",
   "module": "dist/vanrs.mjs",
@@ -41,6 +47,7 @@
   "devDependencies": {
     "http-server": "^14.1.1",
     "rescript-test": "^8.0.1",
+    "rolldown": "^1.2.4",
     "vanjs-core": "^1.6.1"
   }
 }

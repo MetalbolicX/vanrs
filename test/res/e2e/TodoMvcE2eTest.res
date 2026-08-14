@@ -216,7 +216,7 @@ withContainerAsync("e2e: pre-populated todos have correct structure", (container
       }
 
       switch DomHelpers.querySelector(item, ".toggle") {
-      | Some(toggle) => ()
+      | Some(_) => ()
       | None => failWith("Expected toggle checkbox in first todo")
       }
 

@@ -1,6 +1,9 @@
 # Created by https://www.toptal.com/developers/gitignore/api/node
 # Edit at https://www.toptal.com/developers/gitignore?templates=node
 
+# Generated ReScript output (src/*.res.mjs) is excluded by the files allowlist
+# globs in package.json, so these rules are only a fallback. Do not add "dist".
+
 ### Node ###
 # Logs
 logs
@@ -93,7 +96,7 @@ out
 
 # Nuxt.js build / generate output
 .nuxt
-dist
+# dist is intentionally published (package entrypoint); do not ignore
 
 # Gatsby files
 .cache/

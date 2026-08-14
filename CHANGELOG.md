@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.0] — 2026-08-12
+## [1.1.0] — 2026-08-13
 
 ### Added
 
@@ -25,8 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `state<'a>` is now an alias for `VanRsVan.stateT` (vanjs state type). Public API unchanged.
 - `watch` and `bindNode` now use `van.derive` as a side-effect listener (dep tracking via vanjs's `updateDoms`).
 
-### Known Limitations
+### Fixed
 
-- 5 reactive DOM-binding tests fail due to consumer-side issues in `VanRsElement.res` (Derived/Stateful/hydrate with true reactive DOM updates). L0 FFI seam and `watch`/`bindNode` using `van.derive` are correct; the consumer closures need follow-up rework. See `docs/divergences.md`.
+- The reactive DOM-binding divergences for `Derived`/`Stateful`/`hydrate` reported in earlier drafts were resolved in the source (see commit `9047e94`). The full suite is green: 163 tests / 223 assertions, all passing.
 
-[0.2.0]: https://github.com/MetalbolicX/vanrs/compare/v0.1.0...v0.2.0
+[1.1.0]: https://github.com/MetalbolicX/vanrs/compare/v1.0.3...v1.1.0

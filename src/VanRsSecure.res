@@ -23,7 +23,7 @@ let stripControls = (raw: string): string => {
   for i in 0 to len - 1 {
     let code = charCodeAt(raw, i)
     if !isControl(code) {
-      buf := buf.contents ++ Js.String2.fromCharCode(code)
+      buf := buf.contents ++ String.fromCharCode(code)
     }
   }
   buf.contents
@@ -59,7 +59,7 @@ let lowerAscii = (s: string): string => {
   let len = String.length(s)
   let buf = ref("")
   for i in 0 to len - 1 {
-    buf := buf.contents ++ Js.String2.fromCharCode(toLowerCode(charCodeAt(s, i)))
+    buf := buf.contents ++ String.fromCharCode(toLowerCode(charCodeAt(s, i)))
   }
   buf.contents
 }
@@ -76,7 +76,7 @@ let parseScheme = (cleaned: string): schemeParse => {
   let scanning = ref(true)
   let i = ref(0)
   while i.contents < len && scanning.contents {
-    let c = cleaned->Js.String2.charAt(i.contents)
+    let c = cleaned->String.charAt(i.contents)
     if c === ":" {
       colonAt := i.contents
       scanning := false
