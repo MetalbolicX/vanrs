@@ -19,7 +19,7 @@ const MATHML_TAGS = new Set([
   "math", "mi", "mn", "mo", "ms", "mtext", "mfrac", "mrow", "msqrt",
   "mroot", "msub", "msup", "msubsup", "munder", "mover", "munderover",
   "mmultiscripts", "mprescripts", "none", "mtable", "mtr", "mlabeledtr",
-  "mtd", "maction", "menclose", "merror", "mpadded", "mphantom", "mphantom", "mstyle",
+  "mtd", "maction", "menclose", "merror", "mpadded", "mphantom", "mstyle",
   "semantics", "annotation", "annotation-xml",
 ]);
 
