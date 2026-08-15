@@ -8,7 +8,7 @@ starting, honor its STOP conditions, and update your row when done.
 
 | Plan | Title | Priority | Effort | Depends on | Status |
 |------|-------|----------|--------|------------|--------|
-| 001  | Rename JSX runtime to `.mjs` and fix SVG/MathML namespaces | P1 | M | — | TODO |
+| 001  | Rename JSX runtime to `.mjs` and fix SVG/MathML namespaces | P1 | M | — | DONE (4 commits on `feat/jsx-mjs-namespaces`: 59eac93 test, 9a9881e fix, f4f176d docs, 513eeb7 cleanup) |
 
 ## Dependency notes
 
