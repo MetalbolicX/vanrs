@@ -1,6 +1,6 @@
 {
   "name": "vanrs",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "packageManager": "pnpm@11.21.0",
   "description": "Frontend frame for rescript inspired by vanjs",
   "type": "module",
