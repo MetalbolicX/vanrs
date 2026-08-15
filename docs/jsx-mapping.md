@@ -17,6 +17,16 @@ VanRs supports JSX as an alternative authoring style via the `VanRsJsx` module. 
 
 This project already includes this configuration.
 
+## Namespaces
+
+The JSX runtime (`VanRsJsxRuntime.mjs`) creates elements with correct XML namespaces:
+
+- **SVG namespace** (`http://www.w3.org/2000/svg`): All standard SVG elements are recognized, including camelCase tags like `clipPath`, `linearGradient`, `feGaussianBlur`, etc.
+- **MathML namespace** (`http://www.w3.org/1998/Math/MathML`): MathML elements like `math`, `mrow`, `mi`, `mn`, `mo`, `ms`, `mtext`, `mfrac`, and structural elements like `mtable`, `mtr`, `mtd` are supported.
+- **HTML namespace**: Unknown or custom tags fall back to HTML-namespace creation.
+
+This applies to all JSX creation paths: `jsx`, `jsxs`, `jsxKeyed`, `jsxsKeyed`, and `jsxFragment`.
+
 ## Mapping Reference
 
 | JSX | VanRs API equivalent |

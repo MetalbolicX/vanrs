@@ -135,7 +135,7 @@ See [docs/api-reference.md](docs/api-reference.md) for the complete public API s
 
 ## ⚛️ JSX Support
 
-VanRs supports JSX syntax with type-safe prop mapping via the `VanRsJsx` module:
+VanRs supports JSX syntax with type-safe prop mapping via the `VanRsJsx` module. JSX elements are created with correct XML namespaces: SVG elements (like `<rect>`, `<g>`, `<clipPath>`, `<linearGradient>`) use the SVG namespace (`http://www.w3.org/2000/svg`), and MathML elements (like `<math>`, `<mrow>`, `<mi>`) use the MathML namespace (`http://www.w3.org/1998/Math/MathML`). Unknown/custom tags fall back to HTML-namespace creation.
 
 ```rescript
 let clicks = VanRs.state(0)
@@ -148,7 +148,7 @@ let view = <button
 </button>
 ```
 
-See [docs/jsx-mapping.md](docs/jsx-mapping.md) for the full JSX-to-API mapping, and [docs/api-reference.md](docs/api-reference.md) for complete API details.
+See [docs/jsx-mapping.md](docs/jsx-mapping.md) for the full JSX-to-API mapping with namespace coverage, and [docs/api-reference.md](docs/api-reference.md) for complete API details.
 
 ## 📚 Documentation
 
