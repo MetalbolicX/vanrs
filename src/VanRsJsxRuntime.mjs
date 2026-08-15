@@ -1,7 +1,27 @@
 import * as VanRs from "./VanRs.res.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const SVG_TAGS = new Set(["svg", "circle", "path"]);
+const MATHML_NS = "http://www.w3.org/1998/Math/MathML";
+const SVG_TAGS = new Set([
+  "altGlyph", "altGlyphDef", "altGlyphItem", "animate", "animateMotion", "animateTransform",
+  "circle", "clipPath", "colorProfile", "cursor", "defs", "desc", "discard", "ellipse",
+  "feBlend", "feColorMatrix", "feComponentTransfer", "feComposite", "feConvolveMatrix",
+  "feDiffuseLighting", "feDisplacementMap", "feDistantLight", "feDropShadow", "feFlood",
+  "feFuncA", "feFuncB", "feFuncG", "feFuncR", "feGaussianBlur", "feImage", "feMerge",
+  "feMergeNode", "feMorphology", "feOffset", "fePointLight", "feSpecularLighting",
+  "feSpotLight", "feTile", "feTurbulence", "filter", "font", "foreignObject", "g", "glyph",
+  "glyphRef", "hatch", "hatchpath", "hkern", "image", "line", "linearGradient", "marker", "mask",
+  "mesh", "meshgradient", "meshpatch", "meshrow", "metadata", "mpath", "path", "pattern",
+  "polygon", "polyline", "radialGradient", "rect", "set", "stop", "switch", "symbol", "text",
+  "textPath", "tref", "tspan", "unknown", "use", "view", "vkern", "svg",
+]);
+const MATHML_TAGS = new Set([
+  "math", "mi", "mn", "mo", "ms", "mtext", "mfrac", "mrow", "msqrt",
+  "mroot", "msub", "msup", "msubsup", "munder", "mover", "munderover",
+  "mmultiscripts", "mprescripts", "none", "mtable", "mtr", "mlabeledtr",
+  "mtd", "maction", "menclose", "merror", "mpadded", "mphantom", "mphantom", "mstyle",
+  "semantics", "annotation", "annotation-xml",
+]);
 
 /**
  * Determines whether a value is a state-like object used by the runtime.
@@ -426,8 +446,13 @@ const renderDomElement = (tagName, props) => {
   const propList = collectProps(props);
   const children = toChildren(props?.children);
 
-  if (SVG_TAGS.has(normalizedTag)) {
-    return VanRs.makeNs(SVG_NS, propList, normalizedTag, children);
+  // SVG tags are case-sensitive (camelCase like clipPath, linearGradient);
+  // use the raw tagName for SVG_TAGS lookup but the normalized tag for HTML.
+  if (SVG_TAGS.has(tagName)) {
+    return VanRs.makeNs(SVG_NS, propList, tagName, children);
+  }
+  if (MATHML_TAGS.has(normalizedTag)) {
+    return VanRs.makeNs(MATHML_NS, propList, normalizedTag, children);
   }
 
   return VanRs.make(propList, normalizedTag, children);
