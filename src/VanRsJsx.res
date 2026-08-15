@@ -3,16 +3,16 @@ type element = VanRsElement.child
 type component<'props> = 'props => element
 type componentLike<'props, 'return> = 'props => 'return
 
-@module("./VanRsJsxRuntime.js")
+@module("./VanRsJsxRuntime.mjs")
 external jsx: (component<'props>, 'props) => element = "jsx"
 
-@module("./VanRsJsxRuntime.js")
+@module("./VanRsJsxRuntime.mjs")
 external jsxKeyed: (component<'props>, 'props, ~key: string=?, @ignore unit) => element = "jsxKeyed"
 
-@module("./VanRsJsxRuntime.js")
+@module("./VanRsJsxRuntime.mjs")
 external jsxs: (component<'props>, 'props) => element = "jsxs"
 
-@module("./VanRsJsxRuntime.js")
+@module("./VanRsJsxRuntime.mjs")
 external jsxsKeyed: (component<'props>, 'props, ~key: string=?, @ignore unit) => element = "jsxsKeyed"
 
 let array = (items: array<element>): element => VanRsElement.Fragment(items)
@@ -23,7 +23,7 @@ let float = (value: float): element => VanRsElement.Float(value)
 
 type fragmentProps = {children?: element}
 
-@module("./VanRsJsxRuntime.js")
+@module("./VanRsJsxRuntime.mjs")
 external jsxFragment: component<fragmentProps> = "jsxFragment"
 
 type baseDomProps<
@@ -129,7 +129,7 @@ module Elements = {
       'children,
     >
 
-  @module("./VanRsJsxRuntime.js")
+  @module("./VanRsJsxRuntime.mjs")
   external jsx: (
     string,
     props<
@@ -159,7 +159,7 @@ module Elements = {
     >,
   ) => element = "jsx"
 
-  @module("./VanRsJsxRuntime.js")
+  @module("./VanRsJsxRuntime.mjs")
   external jsxKeyed: (
     string,
     props<
@@ -191,7 +191,7 @@ module Elements = {
     @ignore unit,
   ) => element = "jsxKeyed"
 
-  @module("./VanRsJsxRuntime.js")
+  @module("./VanRsJsxRuntime.mjs")
   external jsxs: (
     string,
     props<
@@ -221,7 +221,7 @@ module Elements = {
     >,
   ) => element = "jsxs"
 
-  @module("./VanRsJsxRuntime.js")
+  @module("./VanRsJsxRuntime.mjs")
   external jsxsKeyed: (
     string,
     props<
