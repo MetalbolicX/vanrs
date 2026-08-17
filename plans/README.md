@@ -11,9 +11,9 @@ before starting, honor its STOP conditions, and update your row when done.
 |------|-------|----------|--------|------------|--------|
 | 001  | Rename JSX runtime to `.mjs` and fix SVG/MathML namespaces | P1 | M | — | DONE (4 commits on `feat/jsx-mjs-namespaces`: 59eac93 test, 9a9881e fix, f4f176d docs, 513eeb7 cleanup) |
 | 002  | Playwright E2E scaffold (config, fixtures, bundle script, CI) | P1 | M | — | DONE |
-| 003  | TodoMVC browser suite + classic-bundle wiring fix | P1 | M | 002, 008 | TODO — unblocked by plan 008 (2026-08-16). The library fix lands all 16 TodoMVC interaction tests; remaining work is Step-4 mutation checks only. |
+| 003  | TodoMVC browser suite + classic-bundle wiring fix | P1 | M | 002, 008 | DONE — wiring fix + counter parity + full suite + Step-4 mutation cycles all landed after plan 008 unblocked the runtime. (Issue #1 closed by plan 008's fix commit `c8eeb2c`.) |
 | 004  | SVG example (makeNs + reactive attributes) | P2 | M | 002 | DONE |
-| 005  | Live-search example (derived state over input) | P2 | M | 002, 008 | TODO — unblocked by plan 008 (2026-08-16). The library fix should make the live-search example run; verify and re-bundle. |
+| 005  | Live-search example (derived state over input) | P2 | M | 002, 008 | DONE — JSDOM 3/3, browser 3/3, full suite 27/27. Both Step-6 mutations observed red→green. Bundle auto-discovers entrySearch.mjs. Required three post-execution fixes: (a) `.empty-state[hidden] { display: none }` (display:block was overriding the hidden attribute), (b) bindNode anchor preservation on empty renders (plan 008 follow-on: when a render returned an empty fragment, the anchor was lost; next non-empty render crashed with `undefined.isConnected`), (c) spec uses `toBeHidden()/toBeVisible()` and `input.clear()` (Playwright's `fill("")` doesn't fire input event in Chromium). |
 | 006  | Form-validation example (derived validity, disabled submit) | P2 | M | 002 | DONE |
 | 007  | Clock example (setInterval-driven state) | P3 | S | 002 | DONE |
 | 008  | Fix bindNode so derived fragments re-render (closes issue #1) | P1 | M | — | DONE (3 commits on `advisor/008-fix-derived-fragment-render`: test, fix, docs) |
