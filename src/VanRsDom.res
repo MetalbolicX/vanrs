@@ -24,6 +24,14 @@ external elementOfNode: node => element = "%identity"
 @send external replaceWith: (node, node) => unit = "replaceWith"
 @send external remove: node => unit = "remove"
 @get external isConnected: node => bool = "isConnected"
+@get @return(nullable) external parentNode: node => option<node> = "parentNode"
+@send external insertBefore: (node, node, node) => unit = "insertBefore"
+
+type nodeList
+@get external childNodes: node => nodeList = "childNodes"
+@get external nodeListLength: nodeList => int = "length"
+@send @return(nullable) external nodeListItem: (nodeList, int) => option<node> = "item"
+@get external nodeType: node => int = "nodeType"
 @get @return(nullable) external textContent: node => option<string> = "textContent"
 @set external setNodeValue: (node, string) => unit = "nodeValue"
 
