@@ -13,7 +13,8 @@
     "build": "pnpm res:build && rolldown -c rolldown.config.mjs",
     "prepublishOnly": "pnpm build",
     "serve": "http-server ./examples -p 8000",
-    "example:bundle": "deno bundle -o ./examples/main-jsx.mjs ./examples/entryJsx.mjs && deno bundle -o ./examples/index.mjs ./examples/entry.mjs",
+    "example:bundle": "node scripts/bundle-examples.mjs",
+    "e2e": "pnpm res:build && pnpm example:bundle && playwright test",
     "smoke:consumer": "node ./scripts/smoke-consumer.mjs"
   },
   "author": {
@@ -45,6 +46,7 @@
     "node": ">=22.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.62.1",
     "http-server": "^14.1.1",
     "rescript-test": "^8.0.1",
     "rolldown": "^1.2.4",

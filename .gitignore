@@ -160,3 +160,12 @@ dist
 /elm-stuff
 
 .codegraph/
+
+# Playwright
+test-results/
+playwright-report/
+.playwright-cli/
+.playwright/
+
+# Agent CLI session artifacts
+.claude/
