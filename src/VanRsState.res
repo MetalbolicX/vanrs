@@ -125,7 +125,11 @@ let bindNode = (render: option<VanRsDom.node> => option<VanRsDom.node>): VanRsDo
      for patching because the original container has been consumed by flatten. */
   let initial = switch initialOpt {
   | Some(node) => node
-  | None => Array.getUnsafe(initialNodes, 0)
+  | None =>
+    switch initialNodes[0] {
+    | Some(first) => first
+    | None => VanRsDom.text("")
+    }
   }
   /* previousNodes tracks the nodes currently mounted in the DOM. We must NOT
      refresh this on the first sync evaluation of the listener (it runs before
@@ -135,10 +139,14 @@ let bindNode = (render: option<VanRsDom.node> => option<VanRsDom.node>): VanRsDo
 
      Strategy: the first sync evaluation is a no-op (skipped by the
      isConnected guard). Only run real patching logic once the old nodes are
-     actually in the document — i.e. when state changes after mount. */
+     actually in the document — i.e. when state changes after mount.
+
+     Invariant: previousNodes is ALWAYS non-empty (anchorFor guarantees this
+     on initial; the update path also stores anchorFor(nextNodes) below).
+     So Array.getUnsafe(oldNodes, 0) is safe. */
   let previousNodes: ref<array<VanRsDom.node>> = ref(initialNodes)
   let mounted: ref<bool> = ref(false)
-let listener: state<unit> = VanRsVan.derive(
+  let listener: state<unit> = VanRsVan.derive(
     VanRsVan.van,
     (): unit => {
       let oldNodes = previousNodes.contents
@@ -153,9 +161,13 @@ let listener: state<unit> = VanRsVan.derive(
       } else {
         switch anchor->VanRsDom.parentNode {
         | Some(parent) =>
-          Array.forEach(nextNodes, n => parent->VanRsDom.insertBefore(n, anchor))
+          /* Always store a non-empty array so the next iteration has a
+             valid anchor. An empty render inserts an empty text node as
+             the placeholder; this also preserves the invariant above. */
+          let nextAnchored = anchorFor(nextNodes)
+          Array.forEach(nextAnchored, n => parent->VanRsDom.insertBefore(n, anchor))
           Array.forEach(oldNodes, n => n->VanRsDom.remove)
-          previousNodes.contents = nextNodes
+          previousNodes.contents = nextAnchored
         | None => ()
         }
       }
