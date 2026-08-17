@@ -1,0 +1,22 @@
+.clock-demo {
+  width: min(860px, 100%);
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+  text-align: center;
+}
+
+.clock-value {
+  font-family: "SF Mono", "Fira Code", "Fira Mono", "Roboto Mono", monospace;
+  font-size: 4rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  color: var(--color-accent, #6366f1);
+  line-height: 1;
+}
+
+.clock-hint {
+  color: #9ca3af;
+  font-size: 0.875rem;
+  margin: 0;
+}
