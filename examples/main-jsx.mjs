@@ -213,14 +213,92 @@ function set(input2, nextValue) {
 function derive2(f) {
   return van_default.derive(f);
 }
-function watch(_dom, f) {
+function watch(dom, f) {
+  if (dom !== void 0) {
+    van_default.derive(f, void 0, valFromOption(dom));
+    return;
+  }
   van_default.derive(f);
+}
+function normalizeRender(opt) {
+  if (opt === void 0) {
+    return [];
+  }
+  let node2 = valFromOption(opt);
+  if (node2.nodeType === 11) {
+    let list = node2.childNodes;
+    let len = list.length;
+    let _idx = len - 1 | 0;
+    let _acc = [];
+    while (true) {
+      let acc = _acc;
+      let idx = _idx;
+      if (idx < 0) {
+        return acc;
+      }
+      let child = list.item(idx);
+      if (child == null) {
+        _idx = idx - 1 | 0;
+        continue;
+      }
+      _acc = [
+        child
+      ].concat(acc);
+      _idx = idx - 1 | 0;
+      continue;
+    }
+    ;
+  } else {
+    return [
+      node2
+    ];
+  }
+}
+function anchorFor(nodes) {
+  if (nodes.length === 0) {
+    return [
+      text("")
+    ];
+  } else {
+    return nodes;
+  }
 }
 function bindNode(render) {
   let initialOpt = render(void 0);
-  let initial = initialOpt !== void 0 ? valFromOption(initialOpt) : text("");
+  let initialNodes = anchorFor(normalizeRender(initialOpt));
+  let initial;
+  if (initialOpt !== void 0) {
+    initial = valFromOption(initialOpt);
+  } else {
+    let first = initialNodes[0];
+    initial = first !== void 0 ? valFromOption(first) : text("");
+  }
+  let previousNodes = {
+    contents: initialNodes
+  };
+  let mounted = {
+    contents: false
+  };
   van_default.derive(() => {
-    render(some(initial));
+    let oldNodes = previousNodes.contents;
+    let anchor = oldNodes[0];
+    let nextNodes = normalizeRender(render(some(anchor)));
+    if (!mounted.contents || !anchor.isConnected) {
+      mounted.contents = true;
+      return;
+    }
+    let parent = anchor.parentNode;
+    if (parent == null) {
+      return;
+    }
+    let nextAnchored = anchorFor(nextNodes);
+    nextAnchored.forEach((n) => {
+      parent.insertBefore(n, anchor);
+    });
+    oldNodes.forEach((n) => {
+      n.remove();
+    });
+    previousNodes.contents = nextAnchored;
   });
   return initial;
 }
@@ -287,25 +365,7 @@ function childToNode(value) {
       return some(domNode$3);
     case "Derived":
       let render = value._0;
-      let previousNode = {
-        contents: void 0
-      };
-      return some(bindNode((_previous) => {
-        let newNodeOpt = childToNode(render());
-        let match = previousNode.contents;
-        if (match !== void 0) {
-          if (newNodeOpt !== void 0) {
-            let newNode = valFromOption(newNodeOpt);
-            valFromOption(match).replaceWith(newNode);
-            previousNode.contents = some(newNode);
-          } else {
-            previousNode.contents = void 0;
-          }
-        } else if (newNodeOpt !== void 0) {
-          previousNode.contents = some(valFromOption(newNodeOpt));
-        }
-        return newNodeOpt;
-      }));
+      return some(bindNode((_previous) => childToNode(render())));
     case "Stateful":
       return some(bindNode(value._0));
     case "Fragment":
@@ -625,12 +685,122 @@ var add3 = add2;
 var make2 = make;
 var makeNs2 = makeNs;
 
-// src/VanRsJsxRuntime.js
+// src/VanRsJsxRuntime.mjs
 var SVG_NS = "http://www.w3.org/2000/svg";
+var MATHML_NS = "http://www.w3.org/1998/Math/MathML";
 var SVG_TAGS = /* @__PURE__ */ new Set([
-  "svg",
+  "altGlyph",
+  "altGlyphDef",
+  "altGlyphItem",
+  "animate",
+  "animateMotion",
+  "animateTransform",
   "circle",
-  "path"
+  "clipPath",
+  "colorProfile",
+  "cursor",
+  "defs",
+  "desc",
+  "discard",
+  "ellipse",
+  "feBlend",
+  "feColorMatrix",
+  "feComponentTransfer",
+  "feComposite",
+  "feConvolveMatrix",
+  "feDiffuseLighting",
+  "feDisplacementMap",
+  "feDistantLight",
+  "feDropShadow",
+  "feFlood",
+  "feFuncA",
+  "feFuncB",
+  "feFuncG",
+  "feFuncR",
+  "feGaussianBlur",
+  "feImage",
+  "feMerge",
+  "feMergeNode",
+  "feMorphology",
+  "feOffset",
+  "fePointLight",
+  "feSpecularLighting",
+  "feSpotLight",
+  "feTile",
+  "feTurbulence",
+  "filter",
+  "font",
+  "foreignObject",
+  "g",
+  "glyph",
+  "glyphRef",
+  "hatch",
+  "hatchpath",
+  "hkern",
+  "image",
+  "line",
+  "linearGradient",
+  "marker",
+  "mask",
+  "mesh",
+  "meshgradient",
+  "meshpatch",
+  "meshrow",
+  "metadata",
+  "mpath",
+  "path",
+  "pattern",
+  "polygon",
+  "polyline",
+  "radialGradient",
+  "rect",
+  "set",
+  "stop",
+  "switch",
+  "symbol",
+  "text",
+  "textPath",
+  "tref",
+  "tspan",
+  "unknown",
+  "use",
+  "view",
+  "vkern",
+  "svg"
+]);
+var MATHML_TAGS = /* @__PURE__ */ new Set([
+  "math",
+  "mi",
+  "mn",
+  "mo",
+  "ms",
+  "mtext",
+  "mfrac",
+  "mrow",
+  "msqrt",
+  "mroot",
+  "msub",
+  "msup",
+  "msubsup",
+  "munder",
+  "mover",
+  "munderover",
+  "mmultiscripts",
+  "mprescripts",
+  "none",
+  "mtable",
+  "mtr",
+  "mlabeledtr",
+  "mtd",
+  "maction",
+  "menclose",
+  "merror",
+  "mpadded",
+  "mphantom",
+  "mstyle",
+  "semantics",
+  "annotation",
+  "annotation-xml"
 ]);
 var isState = (value) => value !== null && typeof value === "object" && /* val is defined on the prototype for both state and derived state */
 Object.getPrototypeOf(value) !== null && Object.getOwnPropertyDescriptor(Object.getPrototypeOf(value), "val") !== void 0 && typeof value.rawVal !== "undefined" && typeof value.oldVal !== "undefined";
@@ -789,8 +959,11 @@ var renderDomElement = (tagName, props) => {
   const normalizedTag = normalizeCustomTagName(tagName);
   const propList = collectProps(props);
   const children = toChildren(props?.children);
-  if (SVG_TAGS.has(normalizedTag)) {
-    return makeNs2(SVG_NS, propList, normalizedTag, children);
+  if (SVG_TAGS.has(tagName)) {
+    return makeNs2(SVG_NS, propList, tagName, children);
+  }
+  if (MATHML_TAGS.has(normalizedTag)) {
+    return makeNs2(MATHML_NS, propList, normalizedTag, children);
   }
   return make2(propList, normalizedTag, children);
 };
@@ -934,6 +1107,7 @@ function app() {
   let nextId = {
     contents: 4
   };
+  let counter = state3(0);
   let todos = state3([
     {
       id: 1,
@@ -1016,68 +1190,95 @@ function app() {
       return $$null;
     }
   });
-  return Elements.jsx("div", {
+  return Elements.jsxs("div", {
     className: "app-shell",
-    children: Elements.someElement(Elements.jsxs("section", {
-      className: "card todomvc",
-      children: array([
-        Elements.jsxs("header", {
-          className: "todomvc-header",
-          children: array([
-            Elements.jsx("h1", {
-              children: Elements.someElement(text2("Todos"))
-            }),
-            Elements.jsxs("form", {
-              className: "todo-form",
-              onSubmit: (event) => {
-                event.preventDefault();
-                addTodo();
-              },
-              children: array([
-                Elements.jsx("input", {
-                  className: "new-todo",
-                  id: "new-todo-input",
-                  type: "text",
-                  placeholder: "What needs to be done?",
-                  onInput: (event) => set2(newTodo, readInputValue(event))
-                }),
-                Elements.jsx("button", {
-                  type: "submit",
-                  children: Elements.someElement(text2("Add"))
-                })
-              ])
-            })
-          ])
-        }),
-        Elements.jsx("main", {
-          className: "main",
-          hidden: () => !get2(hasTodos),
-          children: Elements.someElement(Elements.jsx("ul", {
-            className: "todo-list",
-            children: Elements.someElement(todoListChild)
-          }))
-        }),
-        Elements.jsxs("footer", {
-          className: "footer",
-          hidden: () => !get2(hasTodos),
-          children: array([
-            Elements.jsx("span", {
-              className: "todo-count",
-              children: Elements.someElement(todoCountChild)
-            }),
-            Elements.jsxs("ul", {
-              className: "filters",
-              children: array([
-                filterButton("All", "All", filter),
-                filterButton("Active", "Active", filter),
-                filterButton("Completed", "Completed", filter)
-              ])
-            }),
-            clearCompletedChild
-          ])
-        })
-      ])
-    }))
+    children: array([
+      Elements.jsxs("section", {
+        className: "card counter",
+        children: array([
+          Elements.jsx("h2", {
+            className: "counter-title",
+            children: Elements.someElement(text2("Counter"))
+          }),
+          Elements.jsx("button", {
+            onClick: (_event) => set2(counter, get2(counter) - 1 | 0),
+            children: Elements.someElement(text2("-1"))
+          }),
+          Elements.jsx("span", {
+            className: "counter-value",
+            children: Elements.someElement(stateInt(counter))
+          }),
+          Elements.jsx("button", {
+            onClick: (_event) => set2(counter, get2(counter) + 1 | 0),
+            children: Elements.someElement(text2("+1"))
+          }),
+          Elements.jsx("button", {
+            onClick: (_event) => set2(counter, 0),
+            children: Elements.someElement(text2("Reset"))
+          })
+        ])
+      }),
+      Elements.jsxs("section", {
+        className: "card todomvc",
+        children: array([
+          Elements.jsxs("header", {
+            className: "todomvc-header",
+            children: array([
+              Elements.jsx("h1", {
+                children: Elements.someElement(text2("Todos"))
+              }),
+              Elements.jsxs("form", {
+                className: "todo-form",
+                onSubmit: (event) => {
+                  event.preventDefault();
+                  addTodo();
+                },
+                children: array([
+                  Elements.jsx("input", {
+                    className: "new-todo",
+                    id: "new-todo-input",
+                    type: "text",
+                    placeholder: "What needs to be done?",
+                    onInput: (event) => set2(newTodo, readInputValue(event))
+                  }),
+                  Elements.jsx("button", {
+                    type: "submit",
+                    children: Elements.someElement(text2("Add"))
+                  })
+                ])
+              })
+            ])
+          }),
+          Elements.jsx("main", {
+            className: "main",
+            hidden: () => !get2(hasTodos),
+            children: Elements.someElement(Elements.jsx("ul", {
+              className: "todo-list",
+              children: Elements.someElement(todoListChild)
+            }))
+          }),
+          Elements.jsxs("footer", {
+            className: "footer",
+            hidden: () => !get2(hasTodos),
+            children: array([
+              Elements.jsx("span", {
+                className: "todo-count",
+                children: Elements.someElement(todoCountChild)
+              }),
+              Elements.jsxs("ul", {
+                className: "filters",
+                children: array([
+                  filterButton("All", "All", filter),
+                  filterButton("Active", "Active", filter),
+                  filterButton("Completed", "Completed", filter)
+                ])
+              }),
+              clearCompletedChild
+            ])
+          })
+        ])
+      })
+    ])
   });
 }
 function makeApp(container) {

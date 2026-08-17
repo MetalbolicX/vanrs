@@ -210,14 +210,92 @@ function set(input3, nextValue) {
 function derive2(f) {
   return van_default.derive(f);
 }
-function watch(_dom, f) {
+function watch(dom, f) {
+  if (dom !== void 0) {
+    van_default.derive(f, void 0, valFromOption(dom));
+    return;
+  }
   van_default.derive(f);
+}
+function normalizeRender(opt) {
+  if (opt === void 0) {
+    return [];
+  }
+  let node = valFromOption(opt);
+  if (node.nodeType === 11) {
+    let list = node.childNodes;
+    let len = list.length;
+    let _idx = len - 1 | 0;
+    let _acc = [];
+    while (true) {
+      let acc = _acc;
+      let idx = _idx;
+      if (idx < 0) {
+        return acc;
+      }
+      let child = list.item(idx);
+      if (child == null) {
+        _idx = idx - 1 | 0;
+        continue;
+      }
+      _acc = [
+        child
+      ].concat(acc);
+      _idx = idx - 1 | 0;
+      continue;
+    }
+    ;
+  } else {
+    return [
+      node
+    ];
+  }
+}
+function anchorFor(nodes) {
+  if (nodes.length === 0) {
+    return [
+      text("")
+    ];
+  } else {
+    return nodes;
+  }
 }
 function bindNode(render) {
   let initialOpt = render(void 0);
-  let initial = initialOpt !== void 0 ? valFromOption(initialOpt) : text("");
+  let initialNodes = anchorFor(normalizeRender(initialOpt));
+  let initial;
+  if (initialOpt !== void 0) {
+    initial = valFromOption(initialOpt);
+  } else {
+    let first = initialNodes[0];
+    initial = first !== void 0 ? valFromOption(first) : text("");
+  }
+  let previousNodes = {
+    contents: initialNodes
+  };
+  let mounted = {
+    contents: false
+  };
   van_default.derive(() => {
-    render(some(initial));
+    let oldNodes = previousNodes.contents;
+    let anchor = oldNodes[0];
+    let nextNodes = normalizeRender(render(some(anchor)));
+    if (!mounted.contents || !anchor.isConnected) {
+      mounted.contents = true;
+      return;
+    }
+    let parent = anchor.parentNode;
+    if (parent == null) {
+      return;
+    }
+    let nextAnchored = anchorFor(nextNodes);
+    nextAnchored.forEach((n) => {
+      parent.insertBefore(n, anchor);
+    });
+    oldNodes.forEach((n) => {
+      n.remove();
+    });
+    previousNodes.contents = nextAnchored;
   });
   return initial;
 }
@@ -284,25 +362,7 @@ function childToNode(value) {
       return some(domNode$3);
     case "Derived":
       let render = value._0;
-      let previousNode = {
-        contents: void 0
-      };
-      return some(bindNode((_previous) => {
-        let newNodeOpt = childToNode(render());
-        let match = previousNode.contents;
-        if (match !== void 0) {
-          if (newNodeOpt !== void 0) {
-            let newNode = valFromOption(newNodeOpt);
-            valFromOption(match).replaceWith(newNode);
-            previousNode.contents = some(newNode);
-          } else {
-            previousNode.contents = void 0;
-          }
-        } else if (newNodeOpt !== void 0) {
-          previousNode.contents = some(valFromOption(newNodeOpt));
-        }
-        return newNodeOpt;
-      }));
+      return some(bindNode((_previous) => childToNode(render())));
     case "Stateful":
       return some(bindNode(value._0));
     case "Fragment":

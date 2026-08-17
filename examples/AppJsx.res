@@ -83,6 +83,8 @@ let filterButton = (
 let app = (): VanRsJsx.element => {
   let nextId = ref(4)
 
+  let counter = VanRs.state(0)
+
   let todos = VanRs.state([
     {id: 1, title: "Build a tiny reactive UI", completed: true},
     {id: 2, title: "Ship this VanRs example", completed: false},
@@ -149,6 +151,17 @@ let app = (): VanRsJsx.element => {
   )
 
   <div className="app-shell">
+    <section className="card counter">
+      <h2 className="counter-title"> {VanRs.text("Counter")} </h2>
+      <button onClick={_event => VanRs.set(counter, VanRs.get(counter) - 1)}>
+        {VanRs.text("-1")}
+      </button>
+      <span className="counter-value"> {VanRs.stateInt(counter)} </span>
+      <button onClick={_event => VanRs.set(counter, VanRs.get(counter) + 1)}>
+        {VanRs.text("+1")}
+      </button>
+      <button onClick={_event => VanRs.set(counter, 0)}> {VanRs.text("Reset")} </button>
+    </section>
     <section className="card todomvc">
       <header className="todomvc-header">
         <h1> {VanRs.text("Todos")} </h1>
