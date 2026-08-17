@@ -37,8 +37,6 @@ let setInputValue = (container: VanRsDom.element, selector: string, value: strin
   })`)(container, selector, value))
 }
 
-@get external innerHTML: VanRsDom.element => string = "innerHTML"
-
 // Dispatch input event using initEvent (older API that may bypass JSDOM validation)
 let dispatchInputEvent = (container: VanRsDom.element, selector: string): unit => {
   ignore(%raw(`(function(container, selector) {

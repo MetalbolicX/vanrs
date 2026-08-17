@@ -141,7 +141,7 @@ withContainerAsync("derived single node still replaces", (container, done) => {
   if mountedSpanOpt->Option.isNone {
     failWith("span not found")
   }
-  let mountedSpan = mountedSpanOpt->Option.getExn
+  let mountedSpan = mountedSpanOpt->Option.getOrThrow
 
   let initialText = DomHelpers.textContentStr(mountedSpan)
 
