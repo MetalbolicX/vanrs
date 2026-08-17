@@ -1,0 +1,25 @@
+.svg-demo {
+  width: min(860px, 100%);
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+}
+
+.demo-svg {
+  width: 100%;
+  height: auto;
+}
+
+.svg-controls {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+
+.radius-value {
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+  text-align: center;
+}
