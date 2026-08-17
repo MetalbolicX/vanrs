@@ -25,11 +25,31 @@ type eventInit = {bubbles?: bool, cancelable?: bool}
 
 @send external click: VanRsDom.element => unit = "click"
 
-@set external setInputValue: (VanRsDom.element, string) => unit = "value"
+// Set input value on vanjs element (triggers reactive update) then dispatch input event
+let setInputValue = (container: VanRsDom.element, selector: string, value: string): unit => {
+  ignore(%raw(`(function(container, selector, value) {
+    // Get the vanjs-wrapped element and set value through vanjs proxy
+    var vanjsEls = container.querySelectorAll(selector);
+    if (vanjsEls && vanjsEls.length > 0) {
+      var el = vanjsEls[0];
+      el.value = value;
+    }
+  })`)(container, selector, value))
+}
 
-let dispatchInputEvent = (el: VanRsDom.element): unit => {
-  let event: VanRsDom.event = makeEventSimple("change")
-  ignore(dispatchEvent(el, event))
+@get external innerHTML: VanRsDom.element => string = "innerHTML"
+
+// Dispatch input event using initEvent (older API that may bypass JSDOM validation)
+let dispatchInputEvent = (container: VanRsDom.element, selector: string): unit => {
+  ignore(%raw(`(function(container, selector) {
+    var rawBody = document.body;
+    var el = rawBody.querySelector(selector);
+    if (el) {
+      var event = document.createEvent("Event");
+      event.initEvent("input", true, true);
+      el.dispatchEvent(event);
+    }
+  })`)(container, selector))
 }
 
 let makeContainer = (): VanRsDom.element => {
